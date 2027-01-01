@@ -36,6 +36,7 @@ Work one phase at a time: passing checks, a commit, a 5-line summary, then stop.
 - `api/read.ts`: the only place that calls an AI provider
 - `src/recorded/`: saved real AI responses
 - `bench/`: benchmark script and saved results
+- `docs/`: demo script and README screenshot
 - `stills/`: the four official HackOrbit images, extracted unmodified from the problem PDF
 
 Core formula: `trip = dock_time - offset - desk_time`
