@@ -1,5 +1,5 @@
-.stage { display: grid; grid-template-columns: 40% minmax(0,1fr); gap: var(--space); margin-top: var(--xxl); }
-.decision { display: flex; flex-direction: column; gap: var(--xl); min-width: 0; }
+.stage { display: grid; grid-template-columns: 40% minmax(0,1fr); gap: var(--space); margin-top: var(--xl); }
+.decision { display: flex; flex-direction: column; gap: var(--l); min-width: 0; }
 .decision .verdict { padding: var(--s) 0 0; }
 .decision .verdict h2 { font-size: clamp(3rem, 5.8vw, 5.25rem); }
 .decision .reason { max-width: 43ch; }

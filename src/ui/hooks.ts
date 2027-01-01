@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const [width, setWidth] = useState(0)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setWidth(ref.current!.clientWidth)
     const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width)))
     watch.observe(ref.current!)
     return () => watch.disconnect()

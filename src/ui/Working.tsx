@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { caseLabel, caseName, explainFailure, explainVerdict, vanName } from '../engine/explain'
+import { useEffect, useRef, useState } from 'react'
+import { caseLabel, caseName, explainFailure, explainClaim, explainRisk, explainRuledOut, explainVerdict, vanName } from '../engine/explain'
 import { formatClock } from '../engine/time'
 import type { Basis, Solution } from '../engine/types'
 import { Glyph } from './Glyph'
@@ -21,12 +21,18 @@ export function Working({ start, solution, photos, onClose }: Props) {
   useEffect(() => dialog.current!.showModal(), [])
 
   const { scene } = solution
+  const risk = explainRisk(solution)
+  const ruledOut = solution.routes.length === 2
+    ? solution.routes.map((r) => explainRuledOut(solution, r.route.id)).filter(Boolean)
+    : []
   const before = start.scene.offset.value
   const now = scene.offset.value
   const offsets = Array.from({ length: before.max - before.min + 1 }, (_, i) => before.min + i)
+  const [limit, setLimit] = useState(MAX_ROWS)
+  const byRoute = new Map(start.possibilities.map((p) => [JSON.stringify([p.route.id, p.offset]), p]))
   const routes = [...start.routes]
     .sort((a, b) => b.possibleOffsets.length - a.possibleOffsets.length)
-    .slice(0, MAX_ROWS)
+    .slice(0, limit)
   const left = (s: Solution) => s.routes.filter((r) => r.possibleOffsets.length > 0).length
 
   const typedIn = scene.id === 'own'
@@ -56,16 +62,17 @@ export function Working({ start, solution, photos, onClose }: Props) {
   return (
     <dialog ref={dialog} className="review working" aria-labelledby="working-h" onClose={onClose}>
       <header>
-        <h2 id="working-h">The working</h2>
-        <p>
-          Trip time = dock time − offset − desk time. The solver tries every route at every offset.{' '}
-          <b>
-            Routes that fit: {left(start)} at first, {left(solution)} with the evidence chosen now.
-          </b>
-        </p>
+        <h2 id="working-h">Why?</h2>
       </header>
       <div className="scroll" tabIndex={0} role="group" aria-label="Working">
-        <div className="wide">
+        <p><b>{explainVerdict(solution)}</b></p>
+        {ruledOut.map((reason) => <p key={reason}>{reason}</p>)}
+        {risk && <p>{risk}</p>}
+        {scene.claims?.map((c, i) => <blockquote key={i}>“{c.quote}” {explainClaim(solution, c).text}</blockquote>)}
+        <h3>Show the working</h3>
+        <p>The offset is how far the dock clock is ahead. Trip time = dock time − offset − desk time.</p>
+        <p>Routes that fit at first: {left(start)}. With this evidence: {left(solution)}.</p>
+        <div className="wide" role="region" aria-label="All clock offsets" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -89,10 +96,11 @@ export function Working({ start, solution, photos, onClose }: Props) {
                     ))}
                   </th>
                   {offsets.map((o) => {
-                    const p = start.possibilities.find((x) => x.offset === o && x.route.id === route.id)!
+                    const p = byRoute.get(JSON.stringify([route.id, o]))!
                     const out = o < now.min || o > now.max
                     return (
                       <td key={o} className={`${p.possible ? 'fits' : 'fails'}${out ? ' out' : ''}`}>
+                        <span className="column-title">Offset {o} s{out && ' · ruled out by the evidence'}</span>
                         <b>{p.possible ? '✓ Fits' : '✕ Impossible'}</b>
                         {p.trips.map((t) => {
                           const from = scene.departures.find((d) => d.caseId === t.caseId)!.time.value
@@ -118,7 +126,7 @@ export function Working({ start, solution, photos, onClose }: Props) {
         {start.routes.length > routes.length && (
           <p className="note">
             {routes.length} of {start.routes.length} routes are listed, those that fit at the most offsets first. The
-            verdict uses them all.
+            verdict uses them all. <button onClick={() => setLimit(limit + MAX_ROWS)}>Show more routes</button>
           </p>
         )}
         <div className="sources">
@@ -151,23 +159,12 @@ export function Working({ start, solution, photos, onClose }: Props) {
                   <i>{BASIS[f.basis]}</i>
                 </li>
               ))}
-              {scene.claims?.map((c, i) => (
-                <li key={i}>
-                  <span>
-                    “{c.quote}” <small>{c.speaker}</small>
-                  </span>
-                  <i>said, not used</i>
-                </li>
-              ))}
+
             </ul>
           </section>
           <section>
-            <h3>What follows</h3>
-            <p>{explainVerdict(solution)}</p>
-            <p className="note">
-              The {vanName(scene, scene.need.vanId)} needs the {caseName(scene, scene.need.caseId)}. AI can read photos
-              and notes here, and a person confirms them. AI never picks a route or a verdict.
-            </p>
+            <h3>What the van needs</h3>
+            <p>The {vanName(scene, scene.need.vanId)} needs the {caseName(scene, scene.need.caseId)}.</p>
           </section>
         </div>
       </div>

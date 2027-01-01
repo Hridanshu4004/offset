@@ -2,11 +2,8 @@ import { useMemo, useState } from 'react'
 import { afterCheck, type WhatIf } from '../engine/nextCheck'
 import { MAX_CASES, MIN_CASES, solve } from '../engine/solve'
 import { addCase, ownScene, removeCase, toHash, type OwnForm } from '../scenes/own'
+import { CaseView } from './CaseView'
 import { CopyButton } from './CopyButton'
-import { Corridor } from './Corridor'
-import { Findings } from './Findings'
-import { VerdictBar } from './VerdictBar'
-import { Working } from './Working'
 
 interface Props {
   form: OwnForm
@@ -16,7 +13,6 @@ interface Props {
 
 export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
   const [whatIf, setWhatIf] = useState<WhatIf | null>(null)
-  const [working, setWorking] = useState(false)
   // A what-if belongs to the numbers it was tried on, so any edit ends it.
   const onForm = (next: OwnForm) => {
     setWhatIf(null)
@@ -60,15 +56,7 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
 
   return (
     <main>
-      {solution ? (
-        <VerdictBar
-          solution={solution}
-          whatIf={whatIf}
-          onUndo={() => setWhatIf(null)}
-          onWorking={() => setWorking(true)}
-          onCheck={() => document.querySelector<HTMLButtonElement>('.findings .try')?.focus()}
-        />
-      ) : (
+      {!solution && (
         <section className="verdict invalid" aria-live="polite">
           <h2>No verdict yet</h2>
           <div>
@@ -164,15 +152,10 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
           </button>
         </section>
         {solution && start && (
-          <>
-            <Corridor start={start} solution={solution} offset={offset} onOffset={setPicked} />
-            <Findings solution={solution} onTry={setWhatIf} />
-          </>
+          <CaseView start={start} solution={solution} whatIf={whatIf}
+            offset={offset} onOffset={setPicked} onUndo={() => setWhatIf(null)} onTry={setWhatIf} />
         )}
       </div>
-      {working && solution && start && (
-        <Working start={start} solution={solution} photos={{}} onClose={() => setWorking(false)} />
-      )}
     </main>
   )
 }

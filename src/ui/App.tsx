@@ -2,20 +2,15 @@ import { useMemo, useState } from 'react'
 import { afterCheck, type WhatIf } from '../engine/nextCheck'
 import { solve } from '../engine/solve'
 import { caseIdOf, handDraft, originSummary, vanIdOf, type Draft } from '../readings/draft'
-import { recordings } from '../readings/recorded'
 import { STILLS } from '../readings/stills'
 import { mainCase, sceneAtStep, secondVenue, type SceneFile } from '../scenes'
 import { formFrom, fromHash } from '../scenes/own'
-import { Corridor } from './Corridor'
-import { Evidence } from './Evidence'
-import { Findings } from './Findings'
+import { CaseView } from './CaseView'
 import { Review } from './Review'
 import { Steps } from './Steps'
 import { TOUR } from './tourStops'
 import { Tour } from './Tour'
 import { TryYourOwn } from './TryYourOwn'
-import { VerdictBar } from './VerdictBar'
-import { Working } from './Working'
 
 type Key = 'main' | 'second'
 type Tab = Key | 'own'
@@ -39,7 +34,6 @@ export function App() {
   // Only confirmed readings live here. The review screen keeps its own draft.
   const [confirmed, setConfirmed] = useState(original)
   const [whatIf, setWhatIf] = useState<WhatIf | null>(null)
-  const [working, setWorking] = useState(false)
   const [tour, setTour] = useState<number | null>(null)
   const [reviewing, setReviewing] = useState(false)
 
@@ -142,42 +136,12 @@ export function App() {
         <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />
       ) : (
         <main>
-          <div className="stage">
-          <div className="decision">
-          <VerdictBar
-            solution={solution}
-            whatIf={whatIf}
-            onUndo={() => setWhatIf(null)}
-            onWorking={() => setWorking(true)}
-            onCheck={() => document.querySelector<HTMLButtonElement>('.findings .try')?.focus()}
-          />
-          <Steps file={file} current={stepId} onPick={pickStep} />
-          </div>
-          <Corridor key={key} photos={photos} start={start} solution={solution} offset={offset} onOffset={setOffset} />
-          </div>
-          <div className="columns">
-            <Evidence
-              solution={solution}
-              photos={photos}
-              origin={`${file.scene.fictional ? 'Our own fictional example, with drawn photos. ' : ''}${originSummary(draft)}`}
-              onReview={tour === null ? () => setReviewing(true) : undefined}
-              reviewLabel={
-                recordings[0] && draft.stills.every((s) => s.origin.kind === 'hand')
-                  ? 'See what the AI read'
-                  : 'Check the readings'
-              }
-            />
-            <Findings solution={solution} onTry={tryOut} />
-          </div>
+          <CaseView key={key} start={start} solution={solution} photos={photos}
+            offset={offset} onOffset={setOffset} whatIf={whatIf} onUndo={() => setWhatIf(null)}
+            onTry={tryOut} origin={originSummary(draft)} onReview={() => setReviewing(true)}>
+            <Steps file={file} current={stepId} onPick={pickStep} />
+          </CaseView>
         </main>
-      )}
-      {working && (
-        <Working
-          start={start}
-          solution={solution}
-          photos={photos}
-          onClose={() => setWorking(false)}
-        />
       )}
       {reviewing && (
         <Review

@@ -1,87 +1,86 @@
-import { caseLabel, checkTitle, explainFlip, explainTrip, outcomeText, vanName } from '../engine/explain'
-import { rankChecks, type RankedCheck, type WhatIf } from '../engine/nextCheck'
-import { sensitivity, type Status } from '../engine/sensitivity'
+import { useEffect, useRef } from 'react'
+import { caseLabel, checkTitle, driverMessage, explainFlip, explainTrip, explainVerdict, outcomeText, vanName } from '../engine/explain'
+import { rankChecks, type WhatIf } from '../engine/nextCheck'
+import { sensitivity } from '../engine/sensitivity'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
+import { CopyButton } from './CopyButton'
 import { WorthWaiting } from './WorthWaiting'
-
-const firmness = (s: Status) => (s === 'open' ? 'still open' : s)
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 interface Props {
   solution: Solution
-  onTry: (whatIf: WhatIf) => void
+  title: string
+  checks: boolean
+  onClose: () => void
+  onTry: ((whatIf: WhatIf) => void) | null
 }
 
-export function Findings({ solution, onTry }: Props) {
-  const { scene } = solution
-  const { kind } = verdict(solution)
-  const { conclusions, flips } = sensitivity(solution)
-  const ranked = rankChecks(solution)
-  const best = ranked[0]
-  const clock = ranked.find((r) => r.check.kind === 'exact_offset')
-  const inVan = conclusions.flatMap((c) =>
-    c.kind === 'pairing' && c.vanId === scene.need.vanId && c.status !== 'ruled out' ? [c] : [],
+export function Findings({ solution, title, checks, onClose, onTry }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => dialog.current!.showModal(), [])
+  return (
+    <dialog ref={dialog} className="review findings" aria-labelledby="detail-title" onClose={onClose}>
+      <header><h2 id="detail-title">{title}</h2></header>
+      <div className="scroll">
+        {checks ? <Checks solution={solution} onTry={onTry} /> : <Certainty solution={solution} />}
+      </div>
+      <footer>
+        {checks && onTry && <CopyButton label="Driver message" text={() => driverMessage(solution)} />}
+        <button className="main" onClick={onClose}>Close</button>
+      </footer>
+    </dialog>
   )
+}
 
-  const outcomes = (ranked: RankedCheck) => (
+function Checks({ solution, onTry }: Pick<Props, 'solution' | 'onTry'>) {
+  const ranked = rankChecks(solution)
+  const undecided = verdict(solution).kind === 'CHECK_FIRST'
+  return (
     <>
-      <h3>{checkTitle(scene, ranked)}</h3>
-      <ul>
-        {ranked.outcomes.map((o) => (
-          <li key={o.key} className={o.verdict === 'CHECK_FIRST' ? 'stuck' : ''}>
-            <button type="button" className="try" onClick={() => onTry({ check: ranked.check, key: o.key })}>
-              {outcomeText(scene, ranked, o)}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {!undecided && <p>{explainVerdict(solution)}</p>}
+      {ranked.length > 0 && (
+        <p>{onTry ? 'Choose a possible result to try it. You can undo it at any time.' : 'Undo the current what-if to try another check.'}</p>
+      )}
+      {ranked.map((r, i) => (
+        <section key={r.check.id}>
+          {i === 0 && undecided && <p className="eyebrow">Best next check</p>}
+          <h3>{checkTitle(solution.scene, r)}</h3>
+          <ul>
+            {r.outcomes.map((o) => (
+              <li key={o.key}>
+                <button disabled={!onTry} className="try" onClick={() => onTry?.({ check: r.check, key: o.key })}>
+                  {outcomeText(solution.scene, r, o)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <WorthWaiting />
     </>
   )
+}
 
+function Certainty({ solution }: { solution: Solution }) {
+  const { scene } = solution
+  const { conclusions, flips } = sensitivity(solution)
   return (
-    <section className="findings">
-      <h2>Best next check</h2>
-      {kind === 'CHECK_FIRST' && best ? (
-        <>
-          <p className="note">Choose a result to see what it would decide.</p>
-          {outcomes(best)}
-          {clock && clock !== best && outcomes(clock)}
-          <WorthWaiting />
-        </>
-      ) : kind === 'CONFLICT' ? (
-        <p>Recheck the readings and limits. Something entered is wrong.</p>
-      ) : (
-        <p>None needed. The evidence already decides this.</p>
-      )}
-
-      <h2>How firm is this?</h2>
+    <>
+      <p>{explainVerdict(solution)}</p>
       <ul className="firm">
-        {inVan.map((c) => (
+        {conclusions.map((c) => (
           <li key={c.id}>
-            {capital(caseLabel(scene, c.caseId))} in the {vanName(scene, c.vanId)} <b>{firmness(c.status)}</b>
+            {c.kind === 'trip' ? explainTrip(scene, c) : `${caseLabel(scene, c.caseId)} in the ${vanName(scene, c.vanId)}`}
+            <b>{c.status === 'open' ? 'still open' : c.status}</b>
           </li>
         ))}
-        {conclusions.map(
-          (c) =>
-            c.kind === 'trip' && (
-              <li key={c.id}>
-                {explainTrip(scene, c)} <b>{firmness(c.status)}</b>
-              </li>
-            ),
-        )}
       </ul>
-
-      <h2>What would change this answer</h2>
+      <h3>What would change this answer?</h3>
       {flips.length ? (
-        <ul>
-          {flips.map((f) => (
-            <li key={`${f.assumption}${f.to}`}>{explainFlip(f)}</li>
-          ))}
-        </ul>
+        <ul>{flips.map((f) => <li key={f.assumption + f.to}>{explainFlip(f)}</li>)}</ul>
       ) : (
         <p>No one-second change to the trip limits or the offset.</p>
       )}
-    </section>
+    </>
   )
 }

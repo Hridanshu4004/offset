@@ -17,10 +17,13 @@ export function CopyButton({ label, text, className }: Props) {
 
   const copy = async () => {
     const t = text()
-    const copied = await navigator.clipboard.writeText(t).then(
-      () => true,
-      () => false,
-    )
+    let copied = false
+    try {
+      await navigator.clipboard.writeText(t)
+      copied = true
+    } catch {
+      // The text remains selectable if clipboard access is unavailable.
+    }
     setDone({ text: t, copied })
   }
   return (

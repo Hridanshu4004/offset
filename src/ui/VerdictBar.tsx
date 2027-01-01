@@ -8,11 +8,10 @@ interface Props {
   solution: Solution
   whatIf: WhatIf | null
   onUndo: () => void
-  onWorking: () => void
   onCheck: () => void
 }
 
-export function VerdictBar({ solution, whatIf, onUndo, onCheck, onWorking }: Props) {
+export function VerdictBar({ solution, whatIf, onUndo, onCheck }: Props) {
   const { scene } = solution
   const { kind } = verdict(solution)
   const best = kind === 'CHECK_FIRST' && rankChecks(solution)[0]
@@ -34,7 +33,6 @@ export function VerdictBar({ solution, whatIf, onUndo, onCheck, onWorking }: Pro
         ) : (
           <CopyButton className="primary" label="Driver message" text={() => driverMessage(solution)} />
         )}
-        <button className="link" onClick={onWorking}>Show the working</button>
       </div>
     </section>
   )
