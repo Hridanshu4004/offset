@@ -22,7 +22,19 @@ interface Props {
   children?: ReactNode
 }
 
-export function CaseView({ start, solution, offset, onOffset, whatIf, onUndo, onTry, photos = {}, origin, onReview, children }: Props) {
+export function CaseView({
+  start,
+  solution,
+  offset,
+  onOffset,
+  whatIf,
+  onUndo,
+  onTry,
+  photos = {},
+  origin,
+  onReview,
+  children,
+}: Props) {
   const [panel, open] = useState<keyof typeof panels | null>(null)
   const close = () => open(null)
   const tryOut = (value: WhatIf) => {
@@ -41,15 +53,26 @@ export function CaseView({ start, solution, offset, onOffset, whatIf, onUndo, on
       </div>
       <nav className="more" aria-label="Case details">
         {(Object.keys(panels) as (keyof typeof panels)[]).map((key) => (
-          <button key={key} aria-label={panels[key]} aria-haspopup="dialog" onClick={() => open(key)}>{panels[key]}</button>
+          <button key={key} aria-label={panels[key]} aria-haspopup="dialog" onClick={() => open(key)}>
+            {panels[key]}
+          </button>
         ))}
-        {onReview && <button aria-label="What the AI read" aria-haspopup="dialog" onClick={onReview}>What the AI read</button>}
+        {onReview && (
+          <button aria-label="What the AI read" aria-haspopup="dialog" onClick={onReview}>
+            What the AI read
+          </button>
+        )}
       </nav>
       {origin && <p className="origin">{origin}</p>}
       {panel === 'why' && <Working start={start} solution={solution} photos={photos} onClose={close} />}
       {panel && panel !== 'why' && (
-        <Findings solution={solution} title={panels[panel]} checks={panel === 'checks'}
-          onClose={close} onTry={whatIf ? null : tryOut} />
+        <Findings
+          solution={solution}
+          title={panels[panel]}
+          checks={panel === 'checks'}
+          onClose={close}
+          onTry={whatIf ? null : tryOut}
+        />
       )}
     </div>
   )

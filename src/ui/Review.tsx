@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useDialog } from './hooks'
+import { useEffect, useState, type ReactNode } from 'react'
 import { liveModel, readWithAI, toDataUrl } from '../readings/client'
 import {
   buildScene,
@@ -33,7 +34,7 @@ interface Props {
 
 /** Every reading, editable, before any of it reaches the solver. */
 export function Review({ base, start, onConfirm, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const dialog = useDialog()
   // Open on the recorded AI reading when nothing better is there yet. It still needs confirming.
   const untouched = start.stills.every((s) => s.origin.kind === 'hand' && !s.edited)
   const [draft, setDraft] = useState(() => (recorded && untouched ? withRecording(base, start, recorded) : start))
@@ -43,7 +44,6 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
   const [failed, setFailed] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    dialog.current!.showModal()
     void liveModel().then(setModel)
   }, [])
 
@@ -115,11 +115,13 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
   const vanIds = [...new Set(draft.stills.filter((s) => s.camera === 'dock').map(vanIdOf))].filter(Boolean)
 
   return (
-    <dialog ref={dialog} className="review readings" aria-labelledby="review-h" onClose={onClose}>
+    <dialog ref={dialog} className="review readings" aria-labelledby="review-h" onCancel={onClose}>
       <header>
         <h2 id="review-h">Check the readings</h2>
-        <p>{draft.stills.some((s) => s.origin.kind !== 'hand') ? 'AI suggested these readings. ' : ''}
-          Check each photo and correct any mistakes. Only confirmed readings reach the solver.</p>
+        <p>
+          {draft.stills.some((s) => s.origin.kind !== 'hand') ? 'AI suggested these readings. ' : ''}
+          Check each photo and correct any mistakes. Only confirmed readings reach the solver.
+        </p>
       </header>
       <div className="scroll">
         <div className="actions">
@@ -161,12 +163,18 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                 })
                 const group = built.errors.find((p) => {
                   if (field === 'camera') return p.includes('Each case needs')
-                  if (field === 'marking' && s.camera === 'desk') return p.includes('same marking') || p.startsWith('No desk')
-                  if (field === 'van' && s.camera === 'dock') return p.includes('same van') || p.startsWith('No dock')
+                  if (field === 'marking' && s.camera === 'desk')
+                    return p.includes('same marking') || p.startsWith('No desk')
+                  if (field === 'van' && s.camera === 'dock')
+                    return p.includes('same van') || p.startsWith('No dock')
                   return false
                 })
-                return <Problem text={match ?? group} />
+                return match ?? group
               }
+              const validation = (field: Parameters<typeof error>[0]) => ({
+                'aria-invalid': !!error(field),
+                'aria-describedby': error(field) ? `photo-${i}-${field}` : undefined,
+              })
               return (
                 <li key={s.id} className={problems.length ? 'bad' : ''}>
                   <img src={s.src} alt={`Photo ${i + 1}, to compare with the values below`} />
@@ -174,28 +182,43 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                   {s.camera === 'dock' && <b className="dock-note">Dock camera · marking not visible</b>}
                   <Problem text={failed[s.id]} />
                   <Field label="Camera">
-                    <select value={s.camera} onChange={(e) => edit({ camera: e.target.value as Camera })}>
+                    <select
+                      {...validation('camera')}
+                      value={s.camera}
+                      onChange={(e) => edit({ camera: e.target.value as Camera })}
+                    >
                       <option value="desk">A, desk</option>
                       <option value="dock">B, dock</option>
                       {s.camera === 'unknown' && <option value="unknown">not known</option>}
                     </select>
                   </Field>
-                  {error('camera')}
+                  <Problem id={`photo-${i}-camera`} text={error('camera')} />
                   <Field label="Time">
-                    <input value={s.time} onChange={(e) => edit({ time: e.target.value })} />
+                    <input
+                      {...validation('time')}
+                      value={s.time}
+                      onChange={(e) => edit({ time: e.target.value })}
+                    />
                   </Field>
-                  {error('time')}
+                  <Problem id={`photo-${i}-time`} text={error('time')} />
                   <Field label="Marking">
-                    <input list="markings" value={s.marking} onChange={(e) => edit({ marking: e.target.value })} />
+                    <input
+                      {...validation('marking')}
+                      list="markings"
+                      value={s.marking}
+                      onChange={(e) => edit({ marking: e.target.value })}
+                    />
                   </Field>
-                  {error('marking')}
+                  <Problem id={`photo-${i}-marking`} text={error('marking')} />
                   {s.camera === 'dock' && (
                     <Field label="Van">
-                      <input value={s.van} onChange={(e) => edit({ van: e.target.value })} />
+                      <input {...validation('van')} value={s.van} onChange={(e) => edit({ van: e.target.value })} />
                     </Field>
                   )}
-                  {error('van')}
-                  {s.cannotSee.length > 0 && <p className="unseen">AI says it cannot see: {s.cannotSee.join('; ')}</p>}
+                  <Problem id={`photo-${i}-van`} text={error('van')} />
+                  {s.cannotSee.length > 0 && (
+                    <p className="unseen">AI says it cannot see: {s.cannotSee.join('; ')}</p>
+                  )}
                 </li>
               )
             })}
@@ -207,87 +230,95 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
             <option value={NOT_VISIBLE} />
           </datalist>
 
-          {hasPeople && <section>
-            <h3>What people said</h3>
-            <p className="note">A statement is compared with the result. It never removes a route.</p>
-            <div className="say">
-              <Field label="Note">
-                <textarea
-                  rows={2}
-                  maxLength={MAX_NOTE_CHARS}
-                  value={draft.note}
-                  onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-                />
-              </Field>
-              {model && (
-                <button type="button" disabled={!draft.note.trim()} onClick={() => void readNote()}>
-                  Read note with AI
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!draft.note.trim()}
-                onClick={() =>
-                  setDraft({
-                    ...draft,
-                    claims: [
-                      ...draft.claims,
-                      {
-                        origin: { kind: 'hand' },
-                        edited: false,
-                        quote: draft.note.trim(),
-                        speaker: 'the volunteer',
-                        certainty: '',
-                        caseId: '',
-                        vanId: '',
-                      },
-                    ],
-                  })
-                }
-              >
-                Add claim by hand
-              </button>
-            </div>
-            <Problem text={failed.note} />
-            <Problem text={built.errors.find((e) => e.includes('claim'))} />
-            {draft.claims.length === 0 && <p>No claims. The volunteer step will not be shown.</p>}
-            {draft.claims.map((c, i) => (
-              <div key={i} className="claim">
-                <Field label="Words used">
-                  <input value={c.quote} onChange={(e) => setClaim(i, { quote: e.target.value })} />
-                </Field>
-                <Field label="Who">
-                  <input value={c.speaker} onChange={(e) => setClaim(i, { speaker: e.target.value })} />
-                </Field>
-                <Field label="How sure">
-                  <input
-                    value={c.certainty}
-                    placeholder="no hedge"
-                    onChange={(e) => setClaim(i, { certainty: e.target.value })}
+          {hasPeople && (
+            <section>
+              <h3>What people said</h3>
+              <p className="note">A statement is compared with the result. It never removes a route.</p>
+              <div className="say">
+                <Field label="Note">
+                  <textarea
+                    rows={2}
+                    maxLength={MAX_NOTE_CHARS}
+                    value={draft.note}
+                    onChange={(e) => setDraft({ ...draft, note: e.target.value })}
                   />
                 </Field>
-                <Pick label="Case" value={c.caseId} options={caseIds} onPick={(caseId) => setClaim(i, { caseId })} />
-                <Pick label="Van" value={c.vanId} options={vanIds} onPick={(vanId) => setClaim(i, { vanId })} />
+                {model && (
+                  <button type="button" disabled={!draft.note.trim()} onClick={() => void readNote()}>
+                    Read note with AI
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setDraft({ ...draft, claims: draft.claims.filter((_, j) => j !== i) })}
+                  disabled={!draft.note.trim()}
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      claims: [
+                        ...draft.claims,
+                        {
+                          origin: { kind: 'hand' },
+                          edited: false,
+                          quote: draft.note.trim(),
+                          speaker: 'the volunteer',
+                          certainty: '',
+                          caseId: '',
+                          vanId: '',
+                        },
+                      ],
+                    })
+                  }
                 >
-                  Remove
+                  Add claim by hand
                 </button>
-                <small>{originLabel(c)}</small>
               </div>
-            ))}
-          </section>}
+              <Problem text={failed.note} />
+              <Problem text={built.errors.find((e) => e.includes('claim'))} />
+              {draft.claims.length === 0 && <p>No claims. The volunteer step will not be shown.</p>}
+              {draft.claims.map((c, i) => (
+                <div key={i} className="claim">
+                  <Field label="Words used">
+                    <input value={c.quote} onChange={(e) => setClaim(i, { quote: e.target.value })} />
+                  </Field>
+                  <Field label="Who">
+                    <input value={c.speaker} onChange={(e) => setClaim(i, { speaker: e.target.value })} />
+                  </Field>
+                  <Field label="How sure">
+                    <input
+                      value={c.certainty}
+                      placeholder="no hedge"
+                      onChange={(e) => setClaim(i, { certainty: e.target.value })}
+                    />
+                  </Field>
+                  <Pick
+                    label="Case"
+                    value={c.caseId}
+                    options={caseIds}
+                    onPick={(caseId) => setClaim(i, { caseId })}
+                  />
+                  <Pick label="Van" value={c.vanId} options={vanIds} onPick={(vanId) => setClaim(i, { vanId })} />
+                  <button
+                    type="button"
+                    onClick={() => setDraft({ ...draft, claims: draft.claims.filter((_, j) => j !== i) })}
+                  >
+                    Remove
+                  </button>
+                  <small>{originLabel(c)}</small>
+                </div>
+              ))}
+            </section>
+          )}
 
           <details>
             <summary>Add photos of the same flash on both cameras (optional)</summary>
             <p className="note">
-              If the clock is blurred, give the earliest and latest time it could show. The offset is worked out from
-              these times and added as its own evidence step.
+              If the clock is blurred, give the earliest and latest time it could show. The offset is worked out
+              from these times and added as its own evidence step.
             </p>
             {(['desk', 'dock'] as const).map((camera) => {
               const row = draft.flash[camera]
-              const edit = (change: Partial<FlashRow>) => setFlash(camera, (r) => ({ ...r, ...change, edited: true }))
+              const edit = (change: Partial<FlashRow>) =>
+                setFlash(camera, (r) => ({ ...r, ...change, edited: true }))
               return (
                 <div key={camera} className="claim">
                   <b>{camera === 'desk' ? 'Camera A, desk' : 'Camera B, dock'}</b>
@@ -311,7 +342,11 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                     />
                   </Field>
                   <Field label="Latest">
-                    <input value={row.latest} placeholder="HH:MM:SS" onChange={(e) => edit({ latest: e.target.value })} />
+                    <input
+                      value={row.latest}
+                      placeholder="HH:MM:SS"
+                      onChange={(e) => edit({ latest: e.target.value })}
+                    />
                   </Field>
                   <small>{row.earliest || row.latest ? originLabel(row) : 'not used'}</small>
                   <Problem text={failed[`flash-${camera}`]} />
@@ -354,8 +389,12 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Problem({ text }: { text: string | undefined }) {
-  return text ? <p className="problem" role="alert">{text}</p> : null
+function Problem({ text, id }: { text: string | undefined; id?: string }) {
+  return text ? (
+    <p id={id} className="problem" role="alert">
+      {text}
+    </p>
+  ) : null
 }
 
 interface PickProps {

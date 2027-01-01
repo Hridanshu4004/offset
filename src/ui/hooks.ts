@@ -30,3 +30,13 @@ export function useGlide(target: number, ms = 220) {
   }, [target, ms])
   return shown
 }
+/** Closing before unmount lets the browser restore focus to the opener. */
+export function useDialog() {
+  const ref = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return ref
+}

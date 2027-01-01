@@ -22,16 +22,22 @@ export function VerdictBar({ solution, whatIf, onUndo, onCheck }: Props) {
         {whatIf ? explainWhatIf(scene, whatIf) : `Should we recall the ${vanName(scene, scene.need.vanId)}?`}
       </p>
       <div aria-live="polite" aria-atomic="true">
-        <h2 key={kind}>{VERDICT_LABEL[kind]}</h2>
+        <h2 key={kind} tabIndex={-1}>
+          {VERDICT_LABEL[kind]}
+        </h2>
         <p className="reason">{explainVerdict(solution)}</p>
       </div>
       <div className="verdict-buttons">
         {whatIf ? (
-          <button className="primary" onClick={onUndo}>Undo what-if</button>
+          <button className="primary" onClick={onUndo}>
+            Undo what-if
+          </button>
         ) : best ? (
-          <button className="primary next" onClick={onCheck}>{checkTitle(scene, best)}</button>
+          <button className="primary next" onClick={onCheck}>
+            {checkTitle(scene, best)}
+          </button>
         ) : (
-          <CopyButton className="primary" label="Driver message" text={() => driverMessage(solution)} />
+          <CopyButton key={kind} className="primary" label="Driver message" text={() => driverMessage(solution)} />
         )}
       </div>
     </section>

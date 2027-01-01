@@ -1,5 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
-import { caseLabel, caseName, explainFailure, explainClaim, explainRisk, explainRuledOut, explainVerdict, vanName } from '../engine/explain'
+import { useDialog } from './hooks'
+import { useState } from 'react'
+import {
+  caseLabel,
+  caseName,
+  explainFailure,
+  explainClaim,
+  explainRisk,
+  explainRuledOut,
+  explainVerdict,
+  vanName,
+} from '../engine/explain'
 import { formatClock } from '../engine/time'
 import type { Basis, Solution } from '../engine/types'
 import { Glyph } from './Glyph'
@@ -17,14 +27,14 @@ interface Props {
 
 /** Every sum behind the verdict, and where each number in it came from. */
 export function Working({ start, solution, photos, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current!.showModal(), [])
+  const dialog = useDialog()
 
   const { scene } = solution
   const risk = explainRisk(solution)
-  const ruledOut = solution.routes.length === 2
-    ? solution.routes.map((r) => explainRuledOut(solution, r.route.id)).filter(Boolean)
-    : []
+  const ruledOut =
+    solution.routes.length === 2
+      ? solution.routes.map((r) => explainRuledOut(solution, r.route.id)).filter(Boolean)
+      : []
   const before = start.scene.offset.value
   const now = scene.offset.value
   const offsets = Array.from({ length: before.max - before.min + 1 }, (_, i) => before.min + i)
@@ -38,12 +48,12 @@ export function Working({ start, solution, photos, onClose }: Props) {
   const typedIn = scene.id === 'own'
   const facts = [
     ...scene.departures.map((d) => ({
-      key: d.caseId,
+      key: `desk:${d.caseId}`,
       text: `${capital(d.label)}${d.contents ? ` (${d.contents})` : ''} leaves the desk at ${formatClock(d.time.value)}`,
       ...d.time,
     })),
     ...scene.arrivals.map((a) => ({
-      key: a.vanId,
+      key: `dock:${a.vanId}`,
       text: `A case reaches the ${a.label} van at ${formatClock(a.time.value)}${typedIn ? '' : '. No marking is visible'}`,
       ...a.time,
     })),
@@ -60,18 +70,28 @@ export function Working({ start, solution, photos, onClose }: Props) {
   ]
 
   return (
-    <dialog ref={dialog} className="review working" aria-labelledby="working-h" onClose={onClose}>
+    <dialog ref={dialog} className="review working" aria-labelledby="working-h" onCancel={onClose}>
       <header>
         <h2 id="working-h">Why?</h2>
       </header>
       <div className="scroll" tabIndex={0} role="group" aria-label="Working">
-        <p><b>{explainVerdict(solution)}</b></p>
-        {ruledOut.map((reason) => <p key={reason}>{reason}</p>)}
+        <p>
+          <b>{explainVerdict(solution)}</b>
+        </p>
+        {ruledOut.map((reason) => (
+          <p key={reason}>{reason}</p>
+        ))}
         {risk && <p>{risk}</p>}
-        {scene.claims?.map((c, i) => <blockquote key={i}>“{c.quote}” {explainClaim(solution, c).text}</blockquote>)}
+        {scene.claims?.map((c, i) => (
+          <blockquote key={i}>
+            “{c.quote}” {explainClaim(solution, c).text}
+          </blockquote>
+        ))}
         <h3>Show the working</h3>
         <p>The offset is how far the dock clock is ahead. Trip time = dock time − offset − desk time.</p>
-        <p>Routes that fit at first: {left(start)}. With this evidence: {left(solution)}.</p>
+        <p>
+          Routes that fit at first: {left(start)}. With this evidence: {left(solution)}.
+        </p>
         <div className="wide" role="region" aria-label="All clock offsets" tabIndex={0}>
           <table>
             <thead>
@@ -100,7 +120,9 @@ export function Working({ start, solution, photos, onClose }: Props) {
                     const out = o < now.min || o > now.max
                     return (
                       <td key={o} className={`${p.possible ? 'fits' : 'fails'}${out ? ' out' : ''}`}>
-                        <span className="column-title">Offset {o} s{out && ' · ruled out by the evidence'}</span>
+                        <span className="column-title">
+                          Offset {o} s{out && ' · ruled out by the evidence'}
+                        </span>
                         <b>{p.possible ? '✓ Fits' : '✕ Impossible'}</b>
                         {p.trips.map((t) => {
                           const from = scene.departures.find((d) => d.caseId === t.caseId)!.time.value
@@ -125,8 +147,8 @@ export function Working({ start, solution, photos, onClose }: Props) {
         </div>
         {start.routes.length > routes.length && (
           <p className="note">
-            {routes.length} of {start.routes.length} routes are listed, those that fit at the most offsets first. The
-            verdict uses them all. <button onClick={() => setLimit(limit + MAX_ROWS)}>Show more routes</button>
+            {routes.length} of {start.routes.length} routes are listed, those that fit at the most offsets first.
+            The verdict uses them all. <button onClick={() => setLimit(limit + MAX_ROWS)}>Show more routes</button>
           </p>
         )}
         <div className="sources">
@@ -159,12 +181,13 @@ export function Working({ start, solution, photos, onClose }: Props) {
                   <i>{BASIS[f.basis]}</i>
                 </li>
               ))}
-
             </ul>
           </section>
           <section>
             <h3>What the van needs</h3>
-            <p>The {vanName(scene, scene.need.vanId)} needs the {caseName(scene, scene.need.caseId)}.</p>
+            <p>
+              The {vanName(scene, scene.need.vanId)} needs the {caseName(scene, scene.need.caseId)}.
+            </p>
           </section>
         </div>
       </div>

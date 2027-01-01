@@ -23,25 +23,35 @@ export function Tour({ at, now, start, photos, onGo, onEnd }: Props) {
     next.current?.focus({ preventScroll: true })
   }, [])
   return (
-    <main className="page tour" aria-label="Walkthrough" onKeyDown={(e) => {
-      if (e.key === 'Escape') onEnd()
-      if (e.key === 'ArrowLeft' && at > 0) onGo(at - 1)
-      if (e.key === 'ArrowRight' && !last) onGo(at + 1)
-    }}>
+    <main
+      className="page tour"
+      aria-label="Walkthrough"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onEnd()
+        if (e.key === 'ArrowLeft' && at > 0) onGo(at - 1)
+        if (e.key === 'ArrowRight' && !last) onGo(at + 1)
+      }}
+    >
       <header>
         <b>Offset</b>
-        <span className="eyebrow">Walkthrough · {at + 1} / {TOUR.length}</span>
+        <span className="eyebrow">
+          Walkthrough · {at + 1} / {TOUR.length}
+        </span>
         <button onClick={onEnd}>Close</button>
       </header>
       <section aria-live="polite" aria-atomic="true">
         <h1>{stop.title}</h1>
         {stop.whatIf && <p>{explainWhatIf(now.scene, stop.whatIf)}</p>}
         <p>{stop.say(now, start)}</p>
-        <div className={kind}><h2>{VERDICT_LABEL[kind]}</h2></div>
+        <div className={kind}>
+          <h2>{VERDICT_LABEL[kind]}</h2>
+        </div>
       </section>
       <Corridor start={start} solution={now} photos={photos} offset={stop.offset} />
       <footer>
-        <button disabled={at === 0} onClick={() => onGo(at - 1)}>Back</button>
+        <button disabled={at === 0} onClick={() => onGo(at - 1)}>
+          Back
+        </button>
         <button ref={next} className="primary" onClick={() => (last ? onEnd() : onGo(at + 1))}>
           {last ? 'Finish' : 'Next'}
         </button>

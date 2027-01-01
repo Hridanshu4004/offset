@@ -1,5 +1,15 @@
-import { useEffect, useRef } from 'react'
-import { caseLabel, checkTitle, driverMessage, explainFlip, explainTrip, explainVerdict, outcomeText, vanName } from '../engine/explain'
+import { useDialog } from './hooks'
+
+import {
+  caseLabel,
+  checkTitle,
+  driverMessage,
+  explainFlip,
+  explainTrip,
+  explainVerdict,
+  outcomeText,
+  vanName,
+} from '../engine/explain'
 import { rankChecks, type WhatIf } from '../engine/nextCheck'
 import { sensitivity } from '../engine/sensitivity'
 import type { Solution } from '../engine/types'
@@ -16,17 +26,20 @@ interface Props {
 }
 
 export function Findings({ solution, title, checks, onClose, onTry }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current!.showModal(), [])
+  const dialog = useDialog()
   return (
-    <dialog ref={dialog} className="review findings" aria-labelledby="detail-title" onClose={onClose}>
-      <header><h2 id="detail-title">{title}</h2></header>
+    <dialog ref={dialog} className="review findings" aria-labelledby="detail-title" onCancel={onClose}>
+      <header>
+        <h2 id="detail-title">{title}</h2>
+      </header>
       <div className="scroll">
         {checks ? <Checks solution={solution} onTry={onTry} /> : <Certainty solution={solution} />}
       </div>
       <footer>
         {checks && onTry && <CopyButton label="Driver message" text={() => driverMessage(solution)} />}
-        <button className="main" onClick={onClose}>Close</button>
+        <button className="main" onClick={onClose}>
+          Close
+        </button>
       </footer>
     </dialog>
   )
@@ -39,7 +52,11 @@ function Checks({ solution, onTry }: Pick<Props, 'solution' | 'onTry'>) {
     <>
       {!undecided && <p>{explainVerdict(solution)}</p>}
       {ranked.length > 0 && (
-        <p>{onTry ? 'Choose a possible result to try it. You can undo it at any time.' : 'Undo the current what-if to try another check.'}</p>
+        <p>
+          {onTry
+            ? 'Choose a possible result to try it. You can undo it at any time.'
+            : 'Undo the current what-if to try another check.'}
+        </p>
       )}
       {ranked.map((r, i) => (
         <section key={r.check.id}>
@@ -70,14 +87,20 @@ function Certainty({ solution }: { solution: Solution }) {
       <ul className="firm">
         {conclusions.map((c) => (
           <li key={c.id}>
-            {c.kind === 'trip' ? explainTrip(scene, c) : `${caseLabel(scene, c.caseId)} in the ${vanName(scene, c.vanId)}`}
+            {c.kind === 'trip'
+              ? explainTrip(scene, c)
+              : `${caseLabel(scene, c.caseId)} in the ${vanName(scene, c.vanId)}`}
             <b>{c.status === 'open' ? 'still open' : c.status}</b>
           </li>
         ))}
       </ul>
       <h3>What would change this answer?</h3>
       {flips.length ? (
-        <ul>{flips.map((f) => <li key={f.assumption + f.to}>{explainFlip(f)}</li>)}</ul>
+        <ul>
+          {flips.map((f) => (
+            <li key={f.assumption + f.to}>{explainFlip(f)}</li>
+          ))}
+        </ul>
       ) : (
         <p>No one-second change to the trip limits or the offset.</p>
       )}

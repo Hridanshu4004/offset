@@ -49,8 +49,8 @@ The solver tries every whole-second offset with every way of matching cases to v
 In the app you can also:
 
 - drag the offset slider to see a route break, and try out a check before anyone makes it
-- open **See what the AI read**, then confirm or correct each reading
-- use **Is it worth waiting to look?** to enter the cost of a wrong delivery, a recall and a stop. It shows how likely a wrong case must be before each choice is the cheapest. It never assumes a chance.
+- open **What the AI read**, then confirm or correct each reading
+- open **What should we check?** and use **Is it worth waiting to look?** to enter the cost of a wrong delivery, a recall and a stop. It shows how likely a wrong case must be before each choice is the cheapest. It never assumes a chance.
 - copy a **driver message** that follows the verdict
 - enter your own times under **Try your own** and share them as a link
 
@@ -134,7 +134,7 @@ On Windows, if every test file fails to load, open the folder with a capital dri
 
 - **Stills:** the four images in `stills/` come from the HackOrbit problem pack, unmodified.
 - **Packages:** React, Vite, Vitest, TypeScript, Zod, and the B612 and B612 Mono fonts through Fontsource.
-- **AI coding tool:** Claude Code (Claude Opus 5.6) helped write the code, tests and documents.
+- **AI coding tools** include Claude Code (Claude Opus 5.6) for code, tests and documentation, and Codex for the frontend redesign and demo updates.
 - **AI models in the app:** Gemini, OpenAI and Mistral are supported. The saved replies come from Gemini. OpenAI and Mistral have only been tested with stubbed replies.
 - We studied [MapleTrace](https://github.com/meizuflux/mapletrace) while planning. No code was copied from it.
 

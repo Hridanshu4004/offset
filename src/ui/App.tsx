@@ -43,7 +43,7 @@ export function App() {
   const photos = useMemo(
     () =>
       Object.fromEntries(
-        draft.stills.map((s) => [s.camera === 'desk' ? caseIdOf(s) : vanIdOf(s), s.src]),
+        draft.stills.map((s) => [s.camera === 'desk' ? `desk:${caseIdOf(s)}` : `dock:${vanIdOf(s)}`, s.src]),
       ),
     [draft],
   )
@@ -53,16 +53,13 @@ export function App() {
   }, [file, stepId, whatIf])
   // The slider covers the original range, so it can show offsets later evidence excludes.
   // A marking seen in a van applies at every offset.
-  const start = useMemo(
-    () => solve({ ...file.scene, sightings: solution.scene.sightings }),
-    [file, solution],
-  )
+  const start = useMemo(() => solve({ ...file.scene, sightings: solution.scene.sightings }), [file, solution])
 
   const pickStep = (id: string) => {
-    const { min, max } = sceneAtStep(file, id).offset.value
+    const { min } = sceneAtStep(file, id).offset.value
     setStepId(id)
     setWhatIf(null)
-    setOffset((o) => clamp(o, min, max))
+    setOffset(min)
   }
   const tryOut = (next: WhatIf) => {
     setWhatIf(next)
@@ -99,6 +96,11 @@ export function App() {
     setConfirmed((c) => ({ ...c, [key]: next }))
     setWhatIf(null)
     setReviewing(false)
+    requestAnimationFrame(() => {
+      const title = document.querySelector<HTMLElement>('.verdict h2')
+      title?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
     // A step can disappear, for example when its only claim was removed.
     const step = next.file.steps.find((s) => s.id === stepId) ?? next.file.steps[0]!
     const { min, max } = sceneAtStep(next.file, step.id).offset.value
@@ -137,9 +139,19 @@ export function App() {
         <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />
       ) : (
         <main>
-          <CaseView key={key} start={start} solution={solution} photos={photos}
-            offset={offset} onOffset={setOffset} whatIf={whatIf} onUndo={() => setWhatIf(null)}
-            onTry={tryOut} origin={originSummary(draft)} onReview={() => setReviewing(true)}>
+          <CaseView
+            key={key}
+            start={start}
+            solution={solution}
+            photos={photos}
+            offset={offset}
+            onOffset={setOffset}
+            whatIf={whatIf}
+            onUndo={() => setWhatIf(null)}
+            onTry={tryOut}
+            origin={originSummary(draft)}
+            onReview={() => setReviewing(true)}
+          >
             <Steps file={file} current={stepId} onPick={pickStep} />
           </CaseView>
         </main>
