@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "bench": "node bench/run.mjs",
+    "bench:ai": "node bench/run-ai.mjs",
     "record": "node scripts/record.mjs",
     "check": "npm test && npm run build"
   },

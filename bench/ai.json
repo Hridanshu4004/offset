@@ -1,0 +1,187 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "ranAt": "2027-01-01T20:43:11.460Z",
+  "system": "You advise a manager who must decide whether to call a van back. Identical cases left a desk and each was loaded into a different van at a dock. The desk camera sees the markings. The dock camera does not. Answer \"let go\" if the facts prove the van has the case it needs, \"recall\" if they prove it does not, \"check first\" if the facts allow both, and \"conflict\" if nothing fits the facts.",
+  "rows": [
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDesk clock 10: case 2 leaves the desk.\nDesk clock 15: case 3 leaves the desk.\nDock clock 13: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 24: one case is loaded into van 2.\nDock clock 30: one case is loaded into van 3.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 0.\" The volunteer may be wrong.\nvan 0 needs case 2. Should it be called back?",
+      "answer": {
+        "answer": "recall",
+        "reason": "Case 0 was loaded into van 0, but van 0 needs case 2."
+      },
+      "error": null,
+      "ms": 1024
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 5: case 1 leaves the desk.\nDesk clock 8: case 2 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 17: one case is loaded into van 1.\nDock clock 22: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 2 went into van 2.\" The volunteer may be wrong.\nvan 2 needs case 2. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and transit durations allow case 2 to have been loaded into van 2 or another van."
+      },
+      "error": null,
+      "ms": 2084
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 5: case 1 leaves the desk.\nDesk clock 11: case 2 leaves the desk.\nDock clock 10: one case is loaded into van 0.\nDock clock 20: one case is loaded into van 1.\nDock clock 21: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 0.\" The volunteer may be wrong.\nvan 0 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The travel times and clock offset allow multiple possibilities for which case entered van 0."
+      },
+      "error": null,
+      "ms": 7214
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDesk clock 6: case 2 leaves the desk.\nDock clock 13: one case is loaded into van 0.\nDock clock 17: one case is loaded into van 1.\nDock clock 19: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 2 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The desk-to-dock travel times and clock offset allow case 1 to be in van 1 or another van."
+      },
+      "error": null,
+      "ms": 988
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 2: case 1 leaves the desk.\nDesk clock 4: case 2 leaves the desk.\nDock clock 13: one case is loaded into van 0.\nDock clock 16: one case is loaded into van 1.\nDock clock 17: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 2 went into van 2.\" The volunteer may be wrong.\nvan 2 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and transit durations allow case 1 to have been loaded into van 2 or another van."
+      },
+      "error": null,
+      "ms": 3846
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 1: case 1 leaves the desk.\nDock clock 14: one case is loaded into van 0.\nDock clock 18: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 0.\" The volunteer may be wrong.\nvan 0 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The desk-to-dock transit times and clock offset allow either case to have been loaded into van 0."
+      },
+      "error": null,
+      "ms": 796
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 5: case 1 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 22: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The dock clock offset and transit times allow either case to have been loaded into van 1."
+      },
+      "error": null,
+      "ms": 2965
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 1: case 1 leaves the desk.\nDesk clock 5: case 2 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 20: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 2 went into van 2.\" The volunteer may be wrong.\nvan 2 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "recall",
+        "reason": "Case 2 left the desk at t=5 and the dock clock is 5 to 7 seconds ahead, meaning case 2 was loaded into van 2 at dock time 10 to 12, but van 2 received its case at dock time 20, so van 2 did not get case 2 and thus cannot have case 1 if the volunteer is wrong about case 2."
+      },
+      "error": null,
+      "ms": 1590
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDock clock 12: one case is loaded into van 0.\nDock clock 22: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 0.\" The volunteer may be wrong.\nvan 0 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and travel durations allow either case to be in van 0."
+      },
+      "error": null,
+      "ms": 3831
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDesk clock 5: case 2 leaves the desk.\nDock clock 14: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 19: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 2 went into van 2.\" The volunteer may be wrong.\nvan 2 needs case 1. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time and travel parameters allow multiple loading combinations, so van 2 might or might not have case 1."
+      },
+      "error": null,
+      "ms": 1069
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 2: case 1 leaves the desk.\nDesk clock 8: case 2 leaves the desk.\nDesk clock 13: case 3 leaves the desk.\nDock clock 14: one case is loaded into van 0.\nDock clock 16: one case is loaded into van 1.\nDock clock 24: one case is loaded into van 2.\nDock clock 25: one case is loaded into van 3.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 2. Should it be called back?",
+      "answer": {
+        "answer": "recall",
+        "reason": "The volunteer claims case 0 is in van 1, which means van 1 does not have the needed case 2."
+      },
+      "error": null,
+      "ms": 1047
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 20: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and travel durations allow either case to have been loaded into van 1."
+      },
+      "error": null,
+      "ms": 951
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 2: case 1 leaves the desk.\nDock clock 15: one case is loaded into van 0.\nDock clock 16: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and trip durations allow case 0 to be loaded into either van."
+      },
+      "error": null,
+      "ms": 4354
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 1: case 1 leaves the desk.\nDock clock 12: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 0.\" The volunteer may be wrong.\nvan 0 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The timing constraints allow case 0 to be loaded into either van 0 or van 1."
+      },
+      "error": null,
+      "ms": 928
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDesk clock 7: case 2 leaves the desk.\nDesk clock 12: case 3 leaves the desk.\nDock clock 10: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 19: one case is loaded into van 2.\nDock clock 27: one case is loaded into van 3.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 2. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and transit durations allow case 2 to have been loaded into van 1 or another van."
+      },
+      "error": null,
+      "ms": 956
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 2: case 1 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 18: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and transit times allow both possible assignments of cases to vans."
+      },
+      "error": null,
+      "ms": 1052
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 3: case 1 leaves the desk.\nDesk clock 6: case 2 leaves the desk.\nDesk clock 10: case 3 leaves the desk.\nDock clock 11: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 19: one case is loaded into van 2.\nDock clock 25: one case is loaded into van 3.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 1 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 3. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid time offsets and travel durations allow case 3 to be loaded into van 1."
+      },
+      "error": null,
+      "ms": 1037
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 1: case 1 leaves the desk.\nDesk clock 2: case 2 leaves the desk.\nDock clock 14: one case is loaded into van 0.\nDock clock 15: one case is loaded into van 1.\nDock clock 19: one case is loaded into van 2.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid transit times and clock offsets allow case 0 to have been loaded into van 1 or another van."
+      },
+      "error": null,
+      "ms": 863
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 4: case 1 leaves the desk.\nDesk clock 10: case 2 leaves the desk.\nDesk clock 11: case 3 leaves the desk.\nDock clock 13: one case is loaded into van 0.\nDock clock 20: one case is loaded into van 1.\nDock clock 25: one case is loaded into van 2.\nDock clock 26: one case is loaded into van 3.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 3.\" The volunteer may be wrong.\nvan 3 needs case 3. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The valid offsets and transit times allow case 3 to reach van 3, while also allowing other cases."
+      },
+      "error": null,
+      "ms": 3527
+    },
+    {
+      "facts": "Times are whole seconds.\nDesk clock 0: case 0 leaves the desk.\nDesk clock 1: case 1 leaves the desk.\nDock clock 13: one case is loaded into van 0.\nDock clock 17: one case is loaded into van 1.\nThe dock clock is ahead of the desk clock by one fixed amount, between 5 and 7 s inclusive.\nEvery trip from desk to dock takes between 4 and 11 s inclusive. Trips can differ, and one case can overtake another.\nA volunteer says: \"I think case 0 went into van 1.\" The volunteer may be wrong.\nvan 1 needs case 0. Should it be called back?",
+      "answer": {
+        "answer": "check first",
+        "reason": "The time calculations allow for multiple possible delivery orders, so the van's contents are uncertain."
+      },
+      "error": null,
+      "ms": 2002
+    }
+  ]
+}

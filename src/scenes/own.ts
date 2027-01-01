@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { MAX_CASES, MIN_CASES } from '../engine/solve'
 import { formatClock, parseClock } from '../engine/time'
 import type { Range, Scene } from '../engine/types'
@@ -30,6 +31,59 @@ export function formFrom({ departures, arrivals, offset, trip, need }: Scene): O
     needCase: departures.findIndex((d) => d.caseId === need.caseId),
     offset: text(offset.value),
     trip: text(trip.value),
+  }
+}
+
+/* ---------- Sharing ---------- */
+
+const text = z.string().max(20)
+const ends = z.object({ min: text, max: text })
+const place = z.number().int().min(0)
+const shared = z
+  .object({
+    cases: z.array(z.object({ marking: text, left: text })).min(MIN_CASES).max(MAX_CASES),
+    vans: z.array(z.object({ name: text, reached: text })).min(MIN_CASES).max(MAX_CASES),
+    needVan: place,
+    needCase: place,
+    offset: ends,
+    trip: ends,
+  })
+  .refine((f) => f.cases.length === f.vans.length && f.needVan < f.vans.length && f.needCase < f.cases.length)
+
+/* A link reads like #own=circle@16:02:10,stripes@16:02:14;north@16:02:23,south@16:02:26;0,0;5,7;4,11 */
+const pack = (s: string) => encodeURIComponent(s).replaceAll('%3A', ':')
+
+/** The typed numbers as the end of a web address. Nothing is sent to a server. */
+export function toHash(f: OwnForm): string {
+  const list = (rows: string[][]) => rows.map((r) => r.map(pack).join('@')).join(',')
+  const pair = (...xs: (string | number)[]) => xs.map((x) => pack(String(x))).join(',')
+  return `#own=${[
+    list(f.cases.map((c) => [c.marking, c.left])),
+    list(f.vans.map((v) => [v.name, v.reached])),
+    pair(f.needVan, f.needCase),
+    pair(f.offset.min, f.offset.max),
+    pair(f.trip.min, f.trip.max),
+  ].join(';')}`
+}
+
+/** The numbers in a shared link, or null if it is missing or damaged. */
+export function fromHash(hash: string): OwnForm | null {
+  if (!hash.startsWith('#own=')) return null
+  try {
+    const [cases = '', vans = '', need = '', offset = '', trip = ''] = hash.slice(5).split(';')
+    const list = (s: string) => s.split(',').map((r) => r.split('@').map(decodeURIComponent))
+    const pair = (s: string) => s.split(',').map(decodeURIComponent)
+    const ends = (s: string) => ({ min: pair(s)[0], max: pair(s)[1] })
+    return shared.parse({
+      cases: list(cases).map(([marking, left]) => ({ marking, left })),
+      vans: list(vans).map(([name, reached]) => ({ name, reached })),
+      needVan: Number(pair(need)[0] || NaN),
+      needCase: Number(pair(need)[1] || NaN),
+      offset: ends(offset),
+      trip: ends(trip),
+    })
+  } catch {
+    return null
   }
 }
 

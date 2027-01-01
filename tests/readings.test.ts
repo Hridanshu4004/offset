@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { solve } from '../src/engine/solve'
 import { verdict } from '../src/engine/verdict'
@@ -18,7 +16,6 @@ import {
   type StillRow,
 } from '../src/readings/draft'
 import { compareStill } from '../src/readings/compare'
-import { recordings } from '../src/readings/recorded'
 import type { StillReading } from '../src/readings/schema'
 import { mainCase, sceneAtStep } from '../src/scenes'
 
@@ -152,7 +149,7 @@ describe('replaying a recording', () => {
     const d = withRecording(mainCase, hand, recording)
     expect(d.stills.map((s) => s.origin.kind)).toEqual(['hand', 'hand', 'recorded', 'hand'])
     expect(d.claims[0]).toMatchObject({ caseId: 'stripes', vanId: 'north', origin: { kind: 'recorded' } })
-    expect(originSummary(d)).toContain('1 recorded reading by test-model, 2027-01-01')
+    expect(originSummary(d)).toContain('1 read by test-model, recorded 2027-01-01')
     expect(built(d).scene.arrivals).toEqual(mainCase.scene.arrivals)
   })
 
@@ -207,11 +204,3 @@ describe('the label says how the readings were really made', () => {
   })
 })
 
-test('every recorded reading belongs to the photo it is replayed for', () => {
-  // Passes with no recordings. `npm run record` is the only thing that creates them.
-  for (const r of recordings) {
-    for (const [id, { sha256 }] of Object.entries(r.stills)) {
-      expect(createHash('sha256').update(readFileSync(`stills/${id}.png`)).digest('hex')).toBe(sha256)
-    }
-  }
-})

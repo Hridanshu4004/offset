@@ -3,12 +3,12 @@
   "title": "Second venue: our own fictional example",
   "fictional": true,
   "departures": [
-    { "caseId": "triangle", "label": "triangle", "time": "18:30:05", "source": "Fictional desk camera" },
-    { "caseId": "star", "label": "star", "time": "18:30:08", "source": "Fictional desk camera" }
+    { "caseId": "triangle", "label": "triangle", "time": "18:30:05", "source": "Our own drawing, desk camera" },
+    { "caseId": "star", "label": "star", "time": "18:30:08", "source": "Our own drawing, desk camera" }
   ],
   "arrivals": [
-    { "vanId": "east", "label": "east", "time": "18:30:17", "source": "Fictional dock camera" },
-    { "vanId": "west", "label": "west", "time": "18:30:20", "source": "Fictional dock camera" }
+    { "vanId": "east", "label": "east", "time": "18:30:17", "source": "Our own drawing, dock camera" },
+    { "vanId": "west", "label": "west", "time": "18:30:20", "source": "Our own drawing, dock camera" }
   ],
   "offset": { "value": { "min": 4, "max": 7 }, "basis": "stated", "source": "Fictional brief" },
   "trip": { "value": { "min": 4, "max": 11 }, "basis": "stated", "source": "Fictional brief" },
@@ -18,7 +18,7 @@
     {
       "id": "exact",
       "label": "Exact flash (6)",
-      "offset": { "value": { "min": 6, "max": 6 }, "basis": "seen", "source": "Fictional flash pair" }
+      "offset": { "value": { "min": 6, "max": 6 }, "basis": "seen", "source": "Our own flash drawings, 18:31:00 and 18:31:06" }
     }
   ]
 }

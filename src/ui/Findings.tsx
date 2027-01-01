@@ -3,6 +3,7 @@ import { rankChecks, type RankedCheck, type WhatIf } from '../engine/nextCheck'
 import { sensitivity, type Status } from '../engine/sensitivity'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
+import { WorthWaiting } from './WorthWaiting'
 
 const firmness = (s: Status) => (s === 'open' ? 'still open' : s)
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -46,6 +47,7 @@ export function Findings({ solution, onTry }: Props) {
           <p className="note">Choose a result to see what it would decide.</p>
           {outcomes(best)}
           {clock && clock !== best && outcomes(clock)}
+          <WorthWaiting />
         </>
       ) : kind === 'CONFLICT' ? (
         <p>Recheck the readings and limits. Something entered is wrong.</p>

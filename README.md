@@ -46,7 +46,13 @@ The solver tries every whole-second offset with every way of matching cases to v
 - **Check first:** the routes that fit disagree. The app ranks the next checks and shows what each result would decide.
 - **Conflict:** nothing fits, so a reading or a limit is wrong. It never forces an answer.
 
-In the app, drag the offset slider to see a route break, step through the evidence, or enter your own times under "Try your own".
+In the app you can also:
+
+- drag the offset slider to see a route break, and try out a check before anyone makes it
+- open **See what the AI read**, then confirm or correct each reading
+- use **Is it worth waiting to look?** to enter the cost of a wrong delivery, a recall and a stop. It shows how likely a wrong case must be before each choice is the cheapest. It never assumes a chance.
+- copy a **driver message** that follows the verdict
+- enter your own times under **Try your own** and share them as a link
 
 ## Where AI is used, and where it is not
 
@@ -54,7 +60,7 @@ In the app, drag the offset slider to see a route break, step through the eviden
 
 **AI does not decide.** The verdict comes from the solver and its wording from templates. A person confirms the readings first. A claim never removes a route.
 
-**Current status:** the reader supports OpenAI and Mistral and is tested with stubbed replies, but we have not yet had a successful call to a real model. Our Mistral accounts had no API usage available. So this repo has no recorded AI readings and no accuracy figures, and the app uses readings we typed in, labelled "entered by hand".
+**What it read.** Real replies from Gemini (`gemini-3.5-flash-lite`) are saved in this repo and replayed in the app, so they work with no key. Across the four official stills and our four drawings, it read every camera, clock, marking and van that the solver uses correctly, and it said "none visible" for all four dock photos. On an earlier try it called our triangle and star "circle", because our form assumed the first venue's markings. We fixed the form and kept the evidence. Details and limits: [docs/ai.md](docs/ai.md).
 
 ## What timing can never prove
 
@@ -84,7 +90,17 @@ The solver makes no wrong calls here **by design**: the true route always fits t
 
 **When the limits are wrong, the solver can be wrong too.** In a stress test where each trip had a 10% chance of breaking the limits, it made 21 wrong recalls and 12 missed recalls in 1,000 scenes. It asked for a check in 336 and reported a conflict in 115.
 
-The scenes are generated, not real, and no AI model was benchmarked. Full results and limits: [bench/RESULTS.md](bench/RESULTS.md).
+**AI alone.** We gave the first 20 of these scenes to `gemini-3.5-flash-lite`, the model that reads our photos, and asked it to decide.
+
+| Same 20 scenes | Right | Wrong calls | Asked for a check |
+|---|---|---|---|
+| AI alone | 3 | 0 | 17 |
+| First in, first out | 18 | 2 | 0 |
+| **Offset solver** | 11 | **0** | 9 |
+
+The AI was careful, but it asked for a check on 8 scenes where the facts already settled the answer. A larger model, `gemini-3.5-flash`, did better: it agreed with the solver on 8 of the 9 scenes it answered before the free limit, at about 23 s each. The samples are small. The details are in [bench/AI.md](bench/AI.md).
+
+The scenes are generated, not real. Full results and limits: [bench/RESULTS.md](bench/RESULTS.md).
 
 ## Run it
 
@@ -100,11 +116,11 @@ npm run dev
 Open the address it prints. No key is needed.
 
 ```
-npm run check    # 130 tests, type check and production build
+npm run check    # 153 tests, type check and production build
 npm run bench    # rebuild the benchmark results
 ```
 
-**To try AI reading,** copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching key, and restart `npm run dev`. The key stays on the server. `npm run record` saves real replies to the four stills for offline replay.
+**To try AI reading,** copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching key, and restart `npm run dev`. The key stays on the server. We used `gemini:gemini-3.5-flash-lite`, whose free tier allows only a small number of calls a day. `npm run record` saves real replies for offline replay.
 
 On Windows, if every test file fails to load, open the folder with a capital drive letter (`C:`, not `c:`).
 
@@ -112,14 +128,14 @@ On Windows, if every test file fails to load, open the folder with a capital dri
 
 - 2 to 5 cases, whole seconds, one fixed clock offset, and no sequence that crosses midnight.
 - The answer is only as good as the trip limits. The app shows which one-second changes would alter the verdict.
-- The second venue is our own fictional data.
+- The second venue, its photos and its times are our own fictional example.
 
 ## Credits
 
 - **Stills:** the four images in `stills/` come from the HackOrbit problem pack, unmodified.
 - **Packages:** React, Vite, Vitest, TypeScript, Zod, and the B612 and B612 Mono fonts through Fontsource.
 - **AI coding tool:** Claude Code (Claude Opus 5.6) helped write the code, tests and documents.
-- **AI models in the app:** OpenAI and Mistral are supported. No model output is included in this repo.
+- **AI models in the app:** Gemini, OpenAI and Mistral are supported. The saved replies come from Gemini. OpenAI and Mistral have only been tested with stubbed replies.
 - We studied [MapleTrace](https://github.com/meizuflux/mapletrace) while planning. No code was copied from it.
 
 MIT licence, see [LICENSE](LICENSE).

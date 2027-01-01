@@ -24,8 +24,11 @@ export const stillReading = z.object({
   camera,
   timestamp: clock.describe('The clock printed on the photo as HH:MM:SS, or null if it cannot be read.'),
   marking: z
-    .enum(['circle', 'stripes', NOT_VISIBLE, 'other'])
-    .describe('The large marking on the case. Use "none visible" when the face shown is plain.'),
+    .enum(['circle', 'stripes', 'triangle', 'star', 'square', 'diamond', 'cross', 'arrow', NOT_VISIBLE, 'other'])
+    .describe(
+      'The large marking on the case. If a symbol sits on a plain backing sticker, name the symbol, not the sticker. ' +
+        'Use "none visible" when the face shown is plain.',
+    ),
   otherMarking: z.string().nullable().describe('One or two words, only when marking is "other". Otherwise null.'),
   vanLabel: z.string().nullable().describe('The van or door name printed in the photo. Null if there is none.'),
   cannotSee,

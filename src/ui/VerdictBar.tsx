@@ -1,5 +1,6 @@
 import {
   caseName,
+  driverMessage,
   explainRisk,
   explainRuledOut,
   explainVerdict,
@@ -10,6 +11,7 @@ import {
 import type { WhatIf } from '../engine/nextCheck'
 import type { Solution, VerdictKind } from '../engine/types'
 import { verdict } from '../engine/verdict'
+import { CopyButton } from './CopyButton'
 
 /** Each verdict has its own shape, so it never relies on colour. */
 const SIGN: Record<VerdictKind, string> = {
@@ -51,10 +53,12 @@ export function VerdictBar({ solution, whatIf, onUndo, onWorking }: Props) {
         {risk && <p className="why">{risk}</p>}
       </div>
       <div className="verdict-buttons">
-        {whatIf && (
+        {whatIf ? (
           <button type="button" onClick={onUndo}>
             Undo what-if
           </button>
+        ) : (
+          <CopyButton label="Driver message" text={() => driverMessage(solution)} />
         )}
         <button type="button" onClick={onWorking}>
           Show the working

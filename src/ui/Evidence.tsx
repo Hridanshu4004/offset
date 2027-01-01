@@ -13,9 +13,10 @@ interface Props {
   /** Where the readings really came from. */
   origin: string
   onReview?: (() => void) | undefined
+  reviewLabel: string
 }
 
-export function Evidence({ solution, photos, origin, onReview }: Props) {
+export function Evidence({ solution, photos, origin, onReview, reviewLabel }: Props) {
   const { scene } = solution
   return (
     <section className="evidence" aria-labelledby="evidence-h">
@@ -24,7 +25,7 @@ export function Evidence({ solution, photos, origin, onReview }: Props) {
         {origin}{' '}
         {onReview && (
           <button type="button" className="link" onClick={onReview}>
-            Check the readings
+            {reviewLabel}
           </button>
         )}
       </p>

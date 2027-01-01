@@ -39,6 +39,7 @@ beforeEach(async () => {
   vi.stubEnv('OFFSET_VISION_MODEL', 'openai:test-model')
   vi.stubEnv('OPENAI_API_KEY', KEY)
   vi.stubEnv('MISTRAL_API_KEY', '')
+  vi.stubEnv('GEMINI_API_KEY', '')
   api = await import('../api/read')
 })
 afterEach(() => {
@@ -98,6 +99,39 @@ describe('reading', () => {
     expect(provider.mock.calls[0]![0]).toBe('https://api.mistral.ai/v1/chat/completions')
     expect(sent().messages[1].content).toEqual([{ type: 'image_url', image_url: PNG }])
     expect(sent().response_format.json_schema.strict).toBe(true)
+  })
+
+  describe('Gemini', () => {
+    const gemini = (value: unknown, finishReason = 'STOP') =>
+      Response.json({
+        candidates: [
+          { finishReason, content: { parts: [{ text: 'thinking', thought: true }, { text: JSON.stringify(value) }] } },
+        ],
+      })
+    beforeEach(() => {
+      vi.stubEnv('OFFSET_VISION_MODEL', 'gemini:test-model')
+      vi.stubEnv('GEMINI_API_KEY', KEY)
+    })
+
+    test('sends the photo as bytes and the key in a header, never in the address', async () => {
+      provider.mockResolvedValueOnce(gemini(dock))
+      expect((await post({ kind: 'still', image: PNG })).body).toEqual({ model: 'test-model', reading: dock })
+      const [url, init] = provider.mock.calls[0]!
+      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent')
+      expect(new Headers(init!.headers).get('x-goog-api-key')).toBe(KEY)
+      expect(sent().contents[0].parts).toEqual([{ inlineData: { mimeType: 'image/png', data: PNG.split(',')[1] } }])
+      expect(sent().generationConfig.responseJsonSchema.additionalProperties).toBe(false)
+    })
+
+    test('an answer that was cut off is not used', async () => {
+      provider.mockImplementation(async () => gemini(dock, 'MAX_TOKENS'))
+      expect((await post({ kind: 'still', image: PNG })).status).toBe(502)
+    })
+
+    test('a model name cannot change the address', async () => {
+      vi.stubEnv('OFFSET_VISION_MODEL', 'gemini:../../evil?x=')
+      expect(await api.GET().json()).toEqual({ model: null })
+    })
   })
 
   test('a marking claimed on a dock photo is passed on unchanged, so the user can see it', async () => {

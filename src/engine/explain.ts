@@ -1,6 +1,7 @@
 import type { Outcome, RankedCheck, WhatIf } from './nextCheck'
 import type { Conclusion, Flip } from './sensitivity'
 import { caseInVan, routesLeft } from './solve'
+import type { Waiting } from './waiting'
 import type { Claim, Failure, Scene, Solution, VerdictKind } from './types'
 import { verdict } from './verdict'
 
@@ -152,6 +153,47 @@ export function explainRisk(solution: Solution): string | null {
     `Let it go now: wrong if it holds ${wrong.join(' or ')} (fits at offset ${fitsAt(false)}). ` +
     `Recall it now: a wasted trip if it holds the ${caseName(scene, caseId)} (fits at offset ${fitsAt(true)}).`
   )
+}
+
+/** A short message the manager can send to the driver. It follows the verdict and adds nothing to it. */
+export function driverMessage(solution: Solution): string {
+  const { scene } = solution
+  const { kind, possibleCaseIds } = verdict(solution)
+  const van = capital(vanName(scene, scene.need.vanId))
+  const full = (id: string) => {
+    const [name, label] = [caseName(scene, id), caseLabel(scene, id)]
+    return name === label ? `the ${label} case` : `the ${name} (${label} marking)`
+  }
+  const needed = full(scene.need.caseId)
+  switch (kind) {
+    case 'LET_IT_GO':
+      return `${van}: carry on. You have ${needed}.`
+    case 'RECALL':
+      return `${van}: please turn back when it is safe. You need ${needed}, but you have ${possibleCaseIds.map(full).join(' or ')}.`
+    case 'CHECK_FIRST':
+      return (
+        `${van}: please stop when it is safe and read the marking on your case. ` +
+        `If it is ${caseLabel(scene, scene.need.caseId)}, carry on. If not, turn back and call us.`
+      )
+    case 'CONFLICT':
+      return `${van}: please stop when it is safe and call us. Our records do not agree, so tell us the marking on your case.`
+  }
+}
+
+const percent = (p: number) => `${Math.round(p * 100)}%`
+
+export function explainWaiting(w: Waiting): string {
+  switch (w.kind) {
+    case 'look':
+      return (
+        `Looking first costs least if the chance of a wrong case is between ${percent(w.from)} and ${percent(w.to)}. ` +
+        'Below that, let it go. Above that, recall it.'
+      )
+    case 'no_look':
+      return `Looking costs too much here. Let it go if the chance of a wrong case is below ${percent(w.at)}. Above that, recall it.`
+    case 'never_recall':
+      return 'A recall costs as much as the mistake it would fix, or more. Let it go.'
+  }
 }
 
 /** What we can say about a case's trip, given how firmly it is known. */

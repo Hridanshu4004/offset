@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { afterCheck, type WhatIf } from '../engine/nextCheck'
 import { solve } from '../engine/solve'
 import { caseIdOf, handDraft, originSummary, vanIdOf, type Draft } from '../readings/draft'
+import { recordings } from '../readings/recorded'
 import { STILLS } from '../readings/stills'
 import { mainCase, sceneAtStep, secondVenue, type SceneFile } from '../scenes'
-import { formFrom } from '../scenes/own'
+import { formFrom, fromHash } from '../scenes/own'
 import { Corridor } from './Corridor'
 import { Evidence } from './Evidence'
 import { Findings } from './Findings'
@@ -20,14 +21,19 @@ type Key = 'main' | 'second'
 type Tab = Key | 'own'
 const LABELS: Record<Tab, string> = { main: 'Main case', second: 'Second venue', own: 'Try your own' }
 
-const original = { file: mainCase, draft: handDraft(mainCase, STILLS) }
+const BASES: Record<Key, SceneFile> = { main: mainCase, second: secondVenue }
+const original: Record<Key, { file: SceneFile; draft: Draft }> = {
+  main: { file: mainCase, draft: handDraft(mainCase, STILLS) },
+  second: { file: secondVenue, draft: handDraft(secondVenue, STILLS) },
+}
+const sharedForm = fromHash(location.hash)
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 export function App() {
   const [key, setKey] = useState<Key>('main')
-  const [trying, setTrying] = useState(false)
-  const [form, setForm] = useState(() => formFrom(mainCase.scene))
+  const [trying, setTrying] = useState(sharedForm !== null)
+  const [form, setForm] = useState(() => sharedForm ?? formFrom(mainCase.scene))
   const [stepId, setStepId] = useState('cameras')
   const [offset, setOffset] = useState(mainCase.scene.offset.value.min)
   // Only confirmed readings live here. The review screen keeps its own draft.
@@ -39,14 +45,13 @@ export function App() {
 
   // The walkthrough always uses the official readings, whatever was edited.
   const shown = tour === null ? confirmed : original
-  const fileFor = (k: Key) => (k === 'main' ? shown.file : secondVenue)
-  const file = fileFor(key)
+  const { file, draft } = shown[key]
   const photos = useMemo(
     () =>
       Object.fromEntries(
-        shown.draft.stills.map((s) => [s.camera === 'desk' ? caseIdOf(s) : vanIdOf(s), s.src]),
+        draft.stills.map((s) => [s.camera === 'desk' ? caseIdOf(s) : vanIdOf(s), s.src]),
       ),
-    [shown],
+    [draft],
   )
   const solution = useMemo(() => {
     const scene = sceneAtStep(file, stepId)
@@ -81,21 +86,21 @@ export function App() {
   const endTour = () => {
     setTour(null)
     setKey('main')
-    setStepId(confirmed.file.steps[0]!.id)
-    setOffset(confirmed.file.scene.offset.value.min)
+    setStepId(confirmed.main.file.steps[0]!.id)
+    setOffset(confirmed.main.file.scene.offset.value.min)
     setWhatIf(null)
   }
   const pickTab = (next: Tab) => {
     setTrying(next === 'own')
     setWhatIf(null)
     if (next === 'own' || next === key) return
-    const { scene, steps } = fileFor(next)
+    const { scene, steps } = shown[next].file
     setKey(next)
     setStepId(steps[0]!.id)
     setOffset(scene.offset.value.min)
   }
   const confirm = (next: { file: SceneFile; draft: Draft }) => {
-    setConfirmed(next)
+    setConfirmed((c) => ({ ...c, [key]: next }))
     setWhatIf(null)
     setReviewing(false)
     // A step can disappear, for example when its only claim was removed.
@@ -140,13 +145,14 @@ export function App() {
             <Corridor start={start} solution={solution} offset={offset} onOffset={setOffset} />
             <Evidence
               solution={solution}
-              photos={key === 'main' ? photos : {}}
-              origin={
-                key === 'main'
-                  ? originSummary(shown.draft)
-                  : 'Our own fictional example, so there are no photos.'
+              photos={photos}
+              origin={`${file.scene.fictional ? 'Our own fictional example, with drawn photos. ' : ''}${originSummary(draft)}`}
+              onReview={tour === null ? () => setReviewing(true) : undefined}
+              reviewLabel={
+                recordings[0] && draft.stills.every((s) => s.origin.kind === 'hand')
+                  ? 'See what the AI read'
+                  : 'Check the readings'
               }
-              onReview={key === 'main' && tour === null ? () => setReviewing(true) : undefined}
             />
             <Findings solution={solution} onTry={tryOut} />
           </div>
@@ -156,14 +162,14 @@ export function App() {
         <Working
           start={start}
           solution={solution}
-          photos={key === 'main' ? photos : {}}
+          photos={photos}
           onClose={() => setWorking(false)}
         />
       )}
       {reviewing && (
         <Review
-          base={mainCase}
-          start={confirmed.draft}
+          base={BASES[key]}
+          start={confirmed[key].draft}
           onConfirm={confirm}
           onClose={() => setReviewing(false)}
         />

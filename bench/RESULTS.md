@@ -49,4 +49,4 @@ bad trip limits. Reading the marking inside the van does.
 
 - The scenes are generated, not real. Different gaps, limits or witness accuracy would give different numbers.
 - It is one seeded run of each set.
-- The AI answering directly was not tested.
+- The AI answering directly was tested apart, on 20 of these scenes: see [AI.md](AI.md).

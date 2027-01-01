@@ -11,7 +11,8 @@ Deadline: 2 Jan 2027, 11:00 IST. Aim to submit by 10:00.
 - `npm run build`: typecheck and production build
 - `npm run check`: tests, then build. Run before every commit.
 - `npm run bench`: run the benchmark and rewrite `bench/results.json` and `bench/RESULTS.md`.
-- `npm run record`: save real AI readings to `src/recorded/`. Needs a key in `.env`.
+- `npm run record`: save real AI readings to `src/recorded/`. Needs a key in `.env`. Only fills gaps; `-- --all` reads everything again.
+- `npm run bench:ai`: ask the real model about 20 scenes and write `bench/ai.json` and `bench/AI.md`. Only fills gaps; `-- --report` rebuilds the report without calls.
 
 On Windows, run tests from a path with a capital `C:`. From `c:` Vitest loads twice and every file fails.
 
@@ -36,7 +37,8 @@ Work one phase at a time: passing checks, a commit, a 5-line summary, then stop.
 - `api/read.ts`: the only place that calls an AI provider
 - `src/recorded/`: saved real AI responses
 - `bench/`: benchmark script and saved results
-- `docs/`: demo script and README screenshot
+- `docs/`: demo script, AI results and README screenshot
+- `stills-second-venue/`: our own drawings, made by `scripts/draw-second-venue.mjs`
 - `stills/`: the four official HackOrbit images, extracted unmodified from the problem PDF
 
 Core formula: `trip = dock_time - offset - desk_time`

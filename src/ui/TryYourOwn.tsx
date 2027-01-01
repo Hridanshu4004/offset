@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { afterCheck, type WhatIf } from '../engine/nextCheck'
 import { MAX_CASES, MIN_CASES, solve } from '../engine/solve'
-import { addCase, ownScene, removeCase, type OwnForm } from '../scenes/own'
+import { addCase, ownScene, removeCase, toHash, type OwnForm } from '../scenes/own'
+import { CopyButton } from './CopyButton'
 import { Corridor } from './Corridor'
 import { Findings } from './Findings'
 import { VerdictBar } from './VerdictBar'
@@ -152,6 +153,11 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
               </select>
             </label>
           </fieldset>
+          <CopyButton
+            className="link"
+            label="Copy a link to these numbers"
+            text={() => `${location.origin}${location.pathname}${toHash(form)}`}
+          />
           <button type="button" className="link" onClick={onReset}>
             Start again from the main case
           </button>

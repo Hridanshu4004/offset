@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const SERVER_ONLY = ['OFFSET_VISION_MODEL', 'OPENAI_API_KEY', 'MISTRAL_API_KEY']
+const SERVER_ONLY = ['OFFSET_VISION_MODEL', 'OPENAI_API_KEY', 'MISTRAL_API_KEY', 'GEMINI_API_KEY']
 
 /** On Vercel, api/read.ts runs by itself. This serves the same file in `npm run dev`. */
 const localApi: Plugin = {

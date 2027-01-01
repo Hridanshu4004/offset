@@ -34,7 +34,10 @@ interface Props {
 /** Every reading, editable, before any of it reaches the solver. */
 export function Review({ base, start, onConfirm, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [draft, setDraft] = useState(start)
+  // Open on the recorded AI reading when nothing better is there yet. It still needs confirming.
+  const untouched = start.stills.every((s) => s.origin.kind === 'hand' && !s.edited)
+  const [draft, setDraft] = useState(() => (recorded && untouched ? withRecording(base, start, recorded) : start))
+  const hasPeople = base.steps.some((s) => s.claims)
   const [model, setModel] = useState<string | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<Record<string, string>>({})
@@ -180,12 +183,13 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
             })}
           </ul>
           <datalist id="markings">
-            <option value="circle" />
-            <option value="stripes" />
+            {base.scene.departures.map((d) => (
+              <option key={d.caseId} value={d.label} />
+            ))}
             <option value={NOT_VISIBLE} />
           </datalist>
 
-          <section>
+          {hasPeople && <section>
             <h3>What people said</h3>
             <p className="note">A statement is compared with the result. It never removes a route.</p>
             <div className="say">
@@ -254,7 +258,7 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                 <small>{originLabel(c)}</small>
               </div>
             ))}
-          </section>
+          </section>}
 
           <details>
             <summary>Add photos of the same flash on both cameras (optional)</summary>

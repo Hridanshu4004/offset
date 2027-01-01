@@ -263,12 +263,12 @@ export function buildScene(base: SceneFile, draft: Draft): Built {
           caseId: caseIdOf(row),
           label: caseIdOf(row),
           contents: contentsOf(base, caseIdOf(row)),
-          time: seen(time, 'Camera A still, desk'),
+          time: seen(time, base.scene.departures[0]!.time.source),
         })),
         arrivals: dock.map(({ row, time }) => ({
           vanId: vanIdOf(row),
           label: vanIdOf(row),
-          time: seen(time, 'Camera B still, dock'),
+          time: seen(time, base.scene.arrivals[0]!.time.source),
         })),
       },
     },
@@ -285,7 +285,7 @@ export function originLabel({ origin, edited }: Row): string {
     case 'live':
       return `read live by ${origin.model}${fixed}`
     case 'recorded':
-      return `recorded reading by ${origin.model}, ${origin.recordedAt.slice(0, 10)}${fixed}`
+      return `read by ${origin.model}, recorded ${origin.recordedAt.slice(0, 10)}${fixed}`
   }
 }
 
@@ -296,7 +296,8 @@ export function originSummary(draft: Draft): string {
   const only = groups.size === 1 ? [...groups.keys()][0]! : null
   const photos = only ? `${only === 'entered by hand' ? 'Readings' : 'Photos'} ${only}` : `Photos: ${[...groups].map(([l, n]) => `${n} ${l}`).join('; ')}`
   const noteRow = draft.claims.find((c) => c.origin.kind !== 'hand')
-  const note = noteRow ? ` Note ${originLabel(noteRow)}.` : ''
+  const same = noteRow && only === originLabel(noteRow)
+  const note = noteRow && !same ? ` Note ${originLabel(noteRow)}.` : ''
   const ai = noteRow || draft.stills.some((s) => s.origin.kind !== 'hand')
-  return `${photos}.${note}${ai ? ' Confirmed by a person.' : ''}`
+  return `${same ? photos.replace('Photos', 'Photos and note') : photos}.${note}${ai ? ' Confirmed by a person.' : ''}`
 }

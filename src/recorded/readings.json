@@ -1,0 +1,169 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2027-01-01T20:32:38.876Z",
+  "stills": {
+    "desk-160210": {
+      "sha256": "50040ea8e610c85bf0c7c234ca3b61f1e264f2f07e5f9d3b5c3e0ad7cf7705ac",
+      "reading": {
+        "camera": "desk",
+        "timestamp": "16:02:10",
+        "marking": "circle",
+        "otherMarking": null,
+        "vanLabel": "EXIT",
+        "cannotSee": [
+          "case contents",
+          "other sides of the case",
+          "case material"
+        ]
+      }
+    },
+    "desk-160214": {
+      "sha256": "17b867d236bca781118675a842a8396cc58fa7c65e1577c475090461449fcbcb",
+      "reading": {
+        "camera": "desk",
+        "timestamp": "16:02:14",
+        "marking": "stripes",
+        "otherMarking": null,
+        "vanLabel": "EXIT",
+        "cannotSee": [
+          "what is inside the case",
+          "the other side of the case",
+          "what year or date it is"
+        ]
+      }
+    },
+    "dock-160223": {
+      "sha256": "fbe26923f9d7bacd67c70be205d865451d7d840a378d3b7b37b3ce26ba60f115",
+      "reading": {
+        "camera": "dock",
+        "timestamp": "16:02:23",
+        "marking": "none visible",
+        "otherMarking": null,
+        "vanLabel": "NORTH",
+        "cannotSee": [
+          "what is inside the case",
+          "the other side of the case",
+          "what date it is"
+        ]
+      }
+    },
+    "dock-160226": {
+      "sha256": "e79c10e2529b9c3ea1fad1400b03e01b611e104bdd8068f71dfe2a9ecd45ad9d",
+      "reading": {
+        "camera": "dock",
+        "timestamp": "16:02:26",
+        "marking": "none visible",
+        "otherMarking": null,
+        "vanLabel": "SOUTH",
+        "cannotSee": [
+          "what is inside the case",
+          "the other side of the case",
+          "the back of the case",
+          "what is behind the door"
+        ]
+      }
+    },
+    "desk-183005": {
+      "sha256": "5006ebef6ea82f8c205c77b3036f9cf5b2f2556148afc53b9e7c7b766d11615d",
+      "reading": {
+        "camera": "desk",
+        "timestamp": "18:30:05",
+        "marking": "triangle",
+        "otherMarking": null,
+        "vanLabel": null,
+        "cannotSee": [
+          "what is inside the case",
+          "the other sides of the case",
+          "the exact date"
+        ]
+      }
+    },
+    "desk-183008": {
+      "sha256": "b5104b85689bb9ac69b28dab610f6838c30f376b8e9fb8a114ddefd8a4491e54",
+      "reading": {
+        "camera": "desk",
+        "timestamp": "18:30:08",
+        "marking": "star",
+        "otherMarking": null,
+        "vanLabel": null,
+        "cannotSee": [
+          "what is inside the case",
+          "the back of the case",
+          "the other side of the room"
+        ]
+      }
+    },
+    "dock-183017": {
+      "sha256": "7276fe962fed7d1e408fc831414f7110e3b44aee5e0d2a859183ab62026ccb37",
+      "reading": {
+        "camera": "dock",
+        "timestamp": "18:30:17",
+        "marking": "none visible",
+        "otherMarking": null,
+        "vanLabel": "EAST",
+        "cannotSee": [
+          "what is inside the case",
+          "the back of the case",
+          "the other side of the door"
+        ]
+      }
+    },
+    "dock-183020": {
+      "sha256": "2083e745b80a902b80fbcad860e3985a3e60ae7333bd608762e8a18052dce71f",
+      "reading": {
+        "camera": "dock",
+        "timestamp": "18:30:20",
+        "marking": "none visible",
+        "otherMarking": null,
+        "vanLabel": "WEST",
+        "cannotSee": [
+          "case contents",
+          "back of the case",
+          "other side of the case",
+          "inside the case"
+        ]
+      }
+    }
+  },
+  "flash": {
+    "flash-desk-183100": {
+      "sha256": "c1bbd0e061326f5f9b4feb316ad20592df5b2e159004e0df73a616076ff6339b",
+      "reading": {
+        "camera": "desk",
+        "flashVisible": true,
+        "earliest": "18:31:00",
+        "latest": "18:31:00",
+        "cannotSee": [
+          "whether dock camera sees the flash",
+          "exact flash duration"
+        ]
+      }
+    },
+    "flash-dock-183106": {
+      "sha256": "c261fd480cc6610a2a320d6184686e6db0884e612bb2595ae8085197a5816980",
+      "reading": {
+        "camera": "dock",
+        "flashVisible": true,
+        "earliest": "18:31:06",
+        "latest": "18:31:06",
+        "cannotSee": [
+          "desk camera view"
+        ]
+      }
+    }
+  },
+  "note": {
+    "text": "I think the stripes went north.",
+    "reading": {
+      "claims": [
+        {
+          "caseWords": "stripes",
+          "vanWords": "north",
+          "speaker": null,
+          "certainty": "I think",
+          "quote": "I think the stripes went north."
+        }
+      ]
+    }
+  }
+}

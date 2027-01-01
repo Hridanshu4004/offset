@@ -58,11 +58,11 @@ const json = (status: number, body: unknown) =>
 
 /* ---------- Provider settings ---------- */
 
-const KEY_NAMES = { openai: 'OPENAI_API_KEY', mistral: 'MISTRAL_API_KEY' } as const
+const KEY_NAMES = { openai: 'OPENAI_API_KEY', mistral: 'MISTRAL_API_KEY', gemini: 'GEMINI_API_KEY' } as const
 type Provider = keyof typeof KEY_NAMES
 
 function settings() {
-  const [, provider, model] = /^(openai|mistral):(\S+)$/.exec(process.env.OFFSET_VISION_MODEL?.trim() ?? '') ?? []
+  const [, provider, model] = /^(openai|mistral|gemini):([\w.-]+)$/.exec(process.env.OFFSET_VISION_MODEL?.trim() ?? '') ?? []
   if (!provider || !model) return null
   const key = process.env[KEY_NAMES[provider as Provider]]?.trim()
   return key ? { provider: provider as Provider, model, key } : null
@@ -141,19 +141,49 @@ const openaiReply = z.object({
     }),
   ),
 })
+const geminiReply = z.object({
+  candidates: z
+    .array(
+      z.object({
+        finishReason: z.string().optional(),
+        content: z
+          .object({ parts: z.array(z.object({ text: z.string().optional(), thought: z.boolean().optional() })).optional() })
+          .optional(),
+      }),
+    )
+    .min(1),
+})
 const mistralReply = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1) })
 
-function buildCall({ provider, model, key }: Settings, ask: Input) {
-  const { $schema: _, ...schema } = z.toJSONSchema(SCHEMAS[ask.kind])
-  const format = { name: `${ask.kind}_reading`, strict: true, schema }
-  const system = PROMPTS[ask.kind]
+/** One question for the model: instructions, one photo or one text, and the form of the answer. */
+interface Question {
+  name: string
+  system: string
+  schema: z.ZodType
+  image?: string
+  text?: string
+}
+
+function buildCall({ provider, model, key }: Settings, { name, system, schema: form, image, text }: Question) {
+  const { $schema: _, ...schema } = z.toJSONSchema(form)
+  const format = { name, strict: true, schema }
+  if (provider === 'gemini') {
+    const [, mimeType, data] = /^data:([^;]+);base64,(.+)$/.exec(image ?? '') ?? []
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: {
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [image ? { inlineData: { mimeType, data } } : { text }] }],
+        generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema },
+      },
+    }
+  }
   const headers = { 'content-type': 'application/json', authorization: `Bearer ${key}` }
 
   if (provider === 'openai') {
     const part =
-      ask.kind === 'note'
-        ? { type: 'input_text', text: ask.text }
-        : { type: 'input_image', image_url: ask.image, detail: 'high' }
+      image ? { type: 'input_image', image_url: image, detail: 'high' } : { type: 'input_text', text }
     const body = {
       model,
       store: false,
@@ -163,7 +193,7 @@ function buildCall({ provider, model, key }: Settings, ask: Input) {
     }
     return { url: 'https://api.openai.com/v1/responses', headers, body }
   }
-  const part = ask.kind === 'note' ? { type: 'text', text: ask.text } : { type: 'image_url', image_url: ask.image }
+  const part = image ? { type: 'image_url', image_url: image } : { type: 'text', text }
   const body = {
     model,
     temperature: 0,
@@ -183,6 +213,13 @@ function replyText(provider: Provider, reply: unknown): string {
     if (!r.success) throw unreadable
     return r.data.choices[0]!.message.content
   }
+  if (provider === 'gemini') {
+    const r = geminiReply.safeParse(reply)
+    const first = r.data?.candidates[0]
+    const text = first?.content?.parts?.flatMap((p) => (p.text && !p.thought ? [p.text] : [])).join('')
+    if (!text || first?.finishReason !== 'STOP') throw unreadable
+    return text
+  }
   const r = openaiReply.safeParse(reply)
   if (!r.success || r.data.status === 'incomplete') throw unreadable
   const parts = r.data.output.flatMap((o) => (o.type === 'message' ? (o.content ?? []) : []))
@@ -192,21 +229,21 @@ function replyText(provider: Provider, reply: unknown): string {
   return text
 }
 
-async function askOnce(s: Settings, ask: Input) {
-  const { url, headers, body } = buildCall(s, ask)
+async function askOnce(s: Settings, q: Question, timeout = TIMEOUT_MS): Promise<unknown> {
+  const { url, headers, body } = buildCall(s, q)
   let reply: unknown
   try {
     const r = await fetch(url, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     })
     // The provider's own error text can quote the key or the input, so it stops here.
     if (r.status === 401) throw new Failure(502, 'The AI provider did not accept the server key.')
     if (r.status === 403) throw new Failure(502, 'This AI account is not allowed to use the chosen model.')
     if (r.status === 402) throw new Failure(502, 'The AI account has no usage available, so nothing was read.')
-    if (r.status === 429) throw new Failure(502, 'The AI provider is busy or out of credit.')
+    if (r.status === 429) throw new Failure(502, 'The AI account has reached its limit for now. Try later, or use the recorded reading.')
     if (!r.ok) throw new Failure(502, `The AI provider returned an error (${r.status}).`, r.status >= 500)
     reply = await r.json()
   } catch (e) {
@@ -221,12 +258,29 @@ async function askOnce(s: Settings, ask: Input) {
     if (e instanceof Failure) throw e
     throw new Failure(502, 'The AI answer was not valid JSON.', true)
   }
-  const parsed = SCHEMAS[ask.kind].safeParse(data)
+  const parsed = q.schema.safeParse(data)
   if (!parsed.success) throw new Failure(502, 'The AI answer did not match the expected form.', true)
-  if (ask.kind === 'note' && misquote(ask.text, parsed.data as NoteReading)) {
+  return parsed.data
+}
+
+async function readOnce(s: Settings, ask: Input) {
+  const reading = await askOnce(s, {
+    name: `${ask.kind}_reading`,
+    system: PROMPTS[ask.kind],
+    schema: SCHEMAS[ask.kind],
+    ...(ask.kind === 'note' ? { text: ask.text } : { image: ask.image }),
+  })
+  if (ask.kind === 'note' && misquote(ask.text, reading as NoteReading)) {
     throw new Failure(502, 'The AI answer did not quote the note exactly.', true)
   }
-  return parsed.data
+  return reading
+}
+
+/** For the benchmark script only. No route reaches it, so visitors cannot ask the AI for a decision. */
+export async function askForBenchmark(q: Question): Promise<unknown> {
+  const s = settings()
+  if (!s) throw new Error('No AI key is set.')
+  return askOnce(s, q, 100_000) // slow answers still count
 }
 
 /* ---------- Routes ---------- */
@@ -243,8 +297,8 @@ export async function POST(request: Request): Promise<Response> {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
     if (!allow(ip)) throw new Failure(429, 'Too many readings. Wait a minute, or type the values in.')
     const ask = await readInput(request)
-    const reading = await askOnce(s, ask).catch((e: unknown) => {
-      if (e instanceof Failure && e.retry) return askOnce(s, ask)
+    const reading = await readOnce(s, ask).catch((e: unknown) => {
+      if (e instanceof Failure && e.retry) return readOnce(s, ask)
       throw e
     })
     return json(200, { model: s.model, reading })
