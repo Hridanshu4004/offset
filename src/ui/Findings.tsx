@@ -3,7 +3,6 @@ import { useDialog } from './hooks'
 import {
   caseLabel,
   checkTitle,
-  driverMessage,
   explainFlip,
   explainTrip,
   explainVerdict,
@@ -14,7 +13,7 @@ import { rankChecks, type WhatIf } from '../engine/nextCheck'
 import { sensitivity } from '../engine/sensitivity'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
-import { CopyButton } from './CopyButton'
+import { DriverMessage } from './DriverMessage'
 import { WorthWaiting } from './WorthWaiting'
 
 interface Props {
@@ -36,7 +35,7 @@ export function Findings({ solution, title, checks, onClose, onTry }: Props) {
         {checks ? <Checks solution={solution} onTry={onTry} /> : <Certainty solution={solution} />}
       </div>
       <footer>
-        {checks && onTry && <CopyButton label="Driver message" text={() => driverMessage(solution)} />}
+        {checks && onTry && <DriverMessage solution={solution} />}
         <button className="main" onClick={onClose}>
           Close
         </button>

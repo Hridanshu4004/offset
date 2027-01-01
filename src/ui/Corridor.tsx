@@ -5,6 +5,7 @@ import { formatClock } from '../engine/time'
 import type { Possibility, Scene, Solution } from '../engine/types'
 import { Glyph } from './Glyph'
 import { useGlide, useWidth } from './hooks'
+import { TripDetail } from './TripDetail'
 import './picture.css'
 
 interface Props {
@@ -34,6 +35,7 @@ function describe(solution: Solution, p: Possibility) {
 
 export function Corridor({ start, solution, photos = {}, offset, onOffset }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
+  const [inspecting, inspect] = useState<string | null>(null)
   const glide = useGlide(offset)
   const [selection, select] = useState<{ solution: Solution; id: string }>()
   const { scene } = start
@@ -53,6 +55,12 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
       ? here.find((p) => p.possible)
       : (here.find((p) => !p.possible) ?? (claim && here.find((p) => caseInVan(p, claim.vanId) === claim.caseId)))
   const active = picked || focus || here[0]!
+  const lead = allowed.min === allowed.max ? `${allowed.min} s` : `${allowed.min}–${allowed.max} s`
+  const hint =
+    solution.scene.offset.basis === 'assumed'
+      ? `What-if clock setting · ${lead}`
+      : `Preview only · Evidence allows ${lead}`
+  const openTrip = onOffset ? inspect : undefined
   const summary = isAllowed(offset)
     ? `${fits} of ${here.length} routes fit`
     : 'The clock check rules this value out.'
@@ -96,9 +104,17 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
       )}
       <div ref={ref}>
         {pair && photos[`desk:${scene.departures[0]!.caseId}`] && width ? (
-          <Picture scene={scene} photos={photos} width={width} glide={glide} active={active} stories={here} />
+          <Picture
+            scene={scene}
+            photos={photos}
+            width={width}
+            glide={glide}
+            onInspect={openTrip}
+            active={active}
+            stories={here}
+          />
         ) : (
-          <TripList scene={scene} active={active} />
+          <TripList onInspect={inspect} scene={scene} active={active} />
         )}
       </div>
       {onOffset ? (
@@ -107,7 +123,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
             <label htmlFor="offset">
               If the dock clock is ahead by <output htmlFor="offset">{offset} s</output>
             </label>
-            <p>{isAllowed(offset) ? 'Try a time without changing the verdict.' : summary}</p>
+            <p>{isAllowed(offset) ? hint : summary}</p>
           </div>
           <div className="track">
             <input
@@ -132,6 +148,21 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
       ) : (
         <p className="tour-clock">Dock clock shown {offset} s ahead</p>
       )}
+      {inspecting !== null && onOffset && (
+        <TripDetail
+          start={start}
+          solution={solution}
+          active={active}
+          caseId={inspecting}
+          photos={photos}
+          onClose={() => inspect(null)}
+          onPreview={(n) => {
+            select({ solution, id: active.route.id })
+            onOffset(n)
+            inspect(null)
+          }}
+        />
+      )}
       <p className="sr" aria-live="polite">
         {describe(solution, active)}
       </p>
@@ -146,9 +177,23 @@ type PictureProps = {
   glide: number
   active: Possibility
   stories: Possibility[]
+  onInspect: ((caseId: string) => void) | undefined
 }
 
-function Picture({ scene, photos, width, glide, active, stories }: PictureProps) {
+function CameraLabel({ place }: { place: string }) {
+  return (
+    <h3 className="eyebrow">
+      <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
+        <rect x="1.5" y="4.5" width="23" height="14" rx="3" />
+        <path d="M8 4l2-3h6l2 3M4 8h3" />
+        <circle cx="13" cy="11.5" r="4.2" />
+      </svg>
+      {place} camera
+    </h3>
+  )
+}
+
+function Picture({ scene, photos, width, glide, active, stories, onInspect }: PictureProps) {
   const compact = width < 610
   const { min, max } = scene.offset.value
   const [first, second] = scene.departures
@@ -177,18 +222,54 @@ function Picture({ scene, photos, width, glide, active, stories }: PictureProps)
   const height = compact ? 122 : 118
   const other = stories.find((s) => s !== active)!
   const { min: fastest, max: slowest } = scene.trip.value
+  const tripIndex = (id: string) => active.trips.findIndex((t) => t.caseId === id)
+  const frame = (key: string, caseId: string, alt: string, clock: number) => {
+    const content = (
+      <>
+        <img src={photos[key]} alt={alt} />
+        <time>{formatClock(clock)}</time>
+      </>
+    )
+    return onInspect ? (
+      <button
+        data-trip={tripIndex(caseId)}
+        className="frame"
+        aria-label={`${alt} at ${formatClock(clock)}. Inspect trip`}
+        aria-haspopup="dialog"
+        onClick={() => onInspect(caseId)}
+      >
+        {content}
+        <svg aria-hidden="true" viewBox="0 0 20 20">
+          <circle cx="8" cy="8" r="5" />
+          <path d="M12 12l5 5M5 8h6M8 5v6" />
+        </svg>
+      </button>
+    ) : (
+      <span className="frame">{content}</span>
+    )
+  }
+  // Vertical tangents leave each camera cleanly. Position the time tags on the same curve.
+  const fraction = (t: number) => t * t * (3 - 2 * t)
   const line = (p: Possibility) =>
     p.trips.map((t) => {
       const x = deskX(t.caseId)
       const end = dockX(t.vanId)
       const bad = p.failures.some((f) => f.caseId === t.caseId)
       return (
-        <g key={t.caseId} className={bad ? 'broken' : ''}>
-          <line x1={x} y1={0} x2={end} y2={height} pathLength={100} />
+        <g
+          key={t.caseId}
+          data-trip={active === p ? tripIndex(t.caseId) : undefined}
+          className={bad ? 'broken' : ''}
+        >
+          <path
+            className="trip-line"
+            d={`M${x} 0 C${x} ${height / 3} ${end} ${(height * 2) / 3} ${end} ${height}`}
+            pathLength={100}
+          />
           {bad && (
             <path
               className="cross"
-              transform={`translate(${x + (end - x) * 0.34} ${height * 0.34})`}
+              transform={`translate(${x + (end - x) * fraction(0.34)} ${height * 0.34})`}
               d="M-6 -6L6 6M-6 6L6 -6"
             />
           )}
@@ -204,17 +285,14 @@ function Picture({ scene, photos, width, glide, active, stories }: PictureProps)
   return (
     <div className={compact ? 'picture compact' : 'picture'}>
       <div className="lane desk">
-        <h3 className="eyebrow">Desk</h3>
+        <CameraLabel place="Desk" />
         {scene.departures.map((d) => (
           <figure key={d.caseId} style={{ left: deskX(d.caseId) }}>
             <figcaption>
               <Glyph label={d.label} /> {capital(d.label)}
               {d.contents && <span> · {d.contents}</span>}
             </figcaption>
-            <span className="frame">
-              <img src={photos[`desk:${d.caseId}`]} alt={`Desk camera, ${d.label} case`} />
-              <time>{formatClock(d.time.value)}</time>
-            </span>
+            {frame(`desk:${d.caseId}`, d.caseId, `Desk camera, ${d.label} case`, d.time.value)}
           </figure>
         ))}
       </div>
@@ -236,29 +314,46 @@ function Picture({ scene, photos, width, glide, active, stories }: PictureProps)
           const x = deskX(t.caseId)
           const end = dockX(t.vanId)
           const k = failure ? (active.failures.length > 1 && t.caseId === first!.caseId ? 0.18 : 0.79) : 0.25
-          const margin = failure ? Math.min(width / 2, 98) : 26
-          const left = Math.max(margin, Math.min(width - margin, x + (end - x) * k))
-          return (
-            <span
+          const margin = failure ? Math.min(width / 2, 98) : 34
+          const left = Math.max(margin, Math.min(width - margin, x + (end - x) * fraction(k)))
+          const text =
+            failure && failure.kind !== 'contradicts_sighting' ? explainFailure(scene, failure) : `${t.seconds} s`
+          const badge = (
+            <span className={failure ? 'duration fails' : 'duration'}>
+              {!failure && <Glyph label={caseLabel(scene, t.caseId)} size={14} />}
+              {text}
+            </span>
+          )
+          const style = { left, top: height * k }
+          return onInspect ? (
+            <button
+              data-trip={tripIndex(t.caseId)}
+              className="trip-time"
+              style={style}
               key={t.caseId}
-              className={failure ? 'duration fails' : 'duration'}
-              style={{ left, top: height * k }}
+              aria-haspopup="dialog"
+              aria-label={`Inspect ${caseLabel(scene, t.caseId)} to ${vanName(scene, t.vanId)}, ${text}`}
+              onClick={() => onInspect(t.caseId)}
             >
-              {failure && failure.kind !== 'contradicts_sighting'
-                ? explainFailure(scene, failure)
-                : `${t.seconds} s`}
+              {badge}
+            </button>
+          ) : (
+            <span key={t.caseId} className="trip-time" style={style}>
+              {badge}
             </span>
           )
         })}
       </div>
       <div className="lane dock">
-        <h3 className="eyebrow">Dock</h3>
+        <CameraLabel place="Dock" />
         {scene.arrivals.map((a) => (
           <figure key={a.vanId} style={{ left: dockX(a.vanId) }}>
-            <span className="frame">
-              <img src={photos[`dock:${a.vanId}`]} alt={`Dock camera, plain case at the ${a.label} van`} />
-              <time>{formatClock(a.time.value)}</time>
-            </span>
+            {frame(
+              `dock:${a.vanId}`,
+              caseInVan(active, a.vanId),
+              `Dock camera, ${a.label} van, marking not visible`,
+              a.time.value,
+            )}
             <figcaption>
               {capital(a.label)} van <span>marking not visible</span>
             </figcaption>
@@ -283,7 +378,15 @@ function Picture({ scene, photos, width, glide, active, stories }: PictureProps)
 }
 
 /** A separate row per case keeps all labels readable even for simultaneous arrivals. */
-function TripList({ scene, active }: { scene: Scene; active: Possibility }) {
+function TripList({
+  scene,
+  active,
+  onInspect,
+}: {
+  scene: Scene
+  active: Possibility
+  onInspect: (id: string) => void
+}) {
   return (
     <ul className="trip-list">
       {active.trips.map((t) => {
@@ -299,7 +402,13 @@ function TripList({ scene, active }: { scene: Scene; active: Possibility }) {
               <svg aria-hidden="true" width="100%" height="20">
                 <line x1="0" y1="10" x2="100%" y2="10" pathLength="100" />
               </svg>
-              <b>{t.seconds} s</b>
+              <button
+                aria-haspopup="dialog"
+                aria-label={`Inspect ${d.label} to ${a.label} van, ${t.seconds} s`}
+                onClick={() => onInspect(t.caseId)}
+              >
+                <b>{t.seconds} s</b>
+              </button>
             </div>
             <span>
               {a.label} van<time>{formatClock(a.time.value)}</time>

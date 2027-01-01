@@ -1,8 +1,18 @@
-import { checkTitle, driverMessage, explainVerdict, explainWhatIf, VERDICT_LABEL, vanName } from '../engine/explain'
+import { useEffect, useRef, useState } from 'react'
+import {
+  caseLabel,
+  caseName,
+  checkTitle,
+  explainVerdict,
+  explainWhatIf,
+  VERDICT_LABEL,
+  vanName,
+} from '../engine/explain'
 import { rankChecks, type WhatIf } from '../engine/nextCheck'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
-import { CopyButton } from './CopyButton'
+import { DriverMessage } from './DriverMessage'
+import { Glyph } from './Glyph'
 
 interface Props {
   solution: Solution
@@ -14,10 +24,38 @@ interface Props {
 export function VerdictBar({ solution, whatIf, onUndo, onCheck }: Props) {
   const { scene } = solution
   const { kind } = verdict(solution)
+  const block = useRef<HTMLElement>(null)
+  const [above, setAbove] = useState(false)
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => setAbove(entry!.boundingClientRect.bottom <= 0))
+    watcher.observe(block.current!)
+    return () => watcher.disconnect()
+  }, [])
   const best = kind === 'CHECK_FIRST' && rankChecks(solution)[0]
   return (
-    <section className={`verdict ${kind}`}>
-      {scene.fictional && <p className="eyebrow">Our own fictional example</p>}
+    <section ref={block} className={`verdict ${kind}`}>
+      {above && (
+        <button
+          className="return-verdict"
+          onClick={() => {
+            block.current?.querySelector('h2')?.focus({ preventScroll: true })
+            window.scrollTo(0, 0)
+          }}
+        >
+          <span>{whatIf ? 'What if' : vanName(scene, scene.need.vanId)}</span>
+          <strong>{VERDICT_LABEL[kind]}</strong>
+          <span aria-hidden="true">↑</span>
+        </button>
+      )}
+      <div className="verdict-context">
+        {!whatIf && scene.id !== 'own' && (
+          <p className="cargo">
+            <Glyph label={caseLabel(scene, scene.need.caseId)} size={18} /> {caseName(scene, scene.need.caseId)}{' '}
+            required
+          </p>
+        )}
+        {scene.fictional && <p className="eyebrow">Our own fictional example</p>}
+      </div>
       <p className="question">
         {whatIf ? explainWhatIf(scene, whatIf) : `Should we recall the ${vanName(scene, scene.need.vanId)}?`}
       </p>
@@ -37,7 +75,7 @@ export function VerdictBar({ solution, whatIf, onUndo, onCheck }: Props) {
             {checkTitle(scene, best)}
           </button>
         ) : (
-          <CopyButton key={kind} className="primary" label="Driver message" text={() => driverMessage(solution)} />
+          <DriverMessage solution={solution} primary />
         )}
       </div>
     </section>

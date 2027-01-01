@@ -15,6 +15,8 @@ Before recording, open the app at 1440 x 780 or larger, on "Main case" with "Cam
 | 1:35 | Click **Main case**, then **Read the marking inside the north van**. Pick **Stripes** under the north van. | RECALL IT, marked as a what-if | "Timing can prove the cases kept their order. It can never prove one overtook the other. For that, someone has to look in the van, as in this what-if." |
 | 1:50 | Show the benchmark tab | The first table | "In a thousand generated scenes, first in, first out made 168 wrong calls. Offset made none while the limits held. When it could not know, it asked." |
 
+For a close-up of the broken route, click **3 s, minimum is 4 s**. The two photos and the calculation show why one second matters. Click **Close** to keep the current preview, or choose a different clock setting to see it on the diagram. Only evidence changes the verdict.
+
 For the full calculation, open **Why?** and scroll to **Show the working**. **How sure are we?** shows which assumptions matter. Open **What should we check?** to try a result or expand **Is it worth waiting to look?**. Use **Undo what-if** to return to the evidence.
 
 ## Talking about AI

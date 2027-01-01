@@ -39,6 +39,11 @@ export function Tour({ at, now, start, photos, onGo, onEnd }: Props) {
         </span>
         <button onClick={onEnd}>Close</button>
       </header>
+      <div className="tour-progress" aria-hidden="true">
+        {TOUR.map((item, i) => (
+          <span key={item.title} className={i <= at ? 'passed' : ''} />
+        ))}
+      </div>
       <section aria-live="polite" aria-atomic="true">
         <h1>{stop.title}</h1>
         {stop.whatIf && <p>{explainWhatIf(now.scene, stop.whatIf)}</p>}
@@ -47,7 +52,7 @@ export function Tour({ at, now, start, photos, onGo, onEnd }: Props) {
           <h2>{VERDICT_LABEL[kind]}</h2>
         </div>
       </section>
-      <Corridor start={start} solution={now} photos={photos} offset={stop.offset} />
+      <Corridor key={stop.scene} start={start} solution={now} photos={photos} offset={stop.offset} />
       <footer>
         <button disabled={at === 0} onClick={() => onGo(at - 1)}>
           Back

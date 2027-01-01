@@ -13,7 +13,7 @@ export function Steps({ file, current, onPick }: Props) {
     const detail = range
       ? range.min === range.max
         ? `Exactly ${range.min} s ahead`
-        : `${range.min} or ${range.max} s ahead`
+        : `${range.min} ${range.max - range.min === 1 ? 'or' : 'to'} ${range.max} s ahead`
       : step.claims?.length
         ? `“${step.claims[0]!.quote}”`
         : `Dock clock is ${min} to ${max} s ahead`

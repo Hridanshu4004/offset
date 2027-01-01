@@ -1,4 +1,5 @@
 :root {
+  --wash: #fcf0e7;
   --ground: #f7f6f1;
   --panel: #fff;
   --ink: #15282a;
@@ -89,7 +90,7 @@ h3 { font-size: var(--body); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .verdict h2 { animation: decide var(--motion) ease-out; }
-  .paths .broken line { animation: split var(--motion) ease-out; }
+  .paths .broken .trip-line { animation: split var(--motion) ease-out; }
 }
 @keyframes decide {
   from { transform: translateY(var(--xs)); }

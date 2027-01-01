@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
 
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 interface Props {
   label: string
   text: () => string
@@ -17,14 +26,7 @@ export function CopyButton({ label, text, className }: Props) {
 
   const copy = async () => {
     const t = text()
-    let copied = false
-    try {
-      await navigator.clipboard.writeText(t)
-      copied = true
-    } catch {
-      // The text remains selectable if clipboard access is unavailable.
-    }
-    setDone({ text: t, copied })
+    setDone({ text: t, copied: await copyText(t) })
   }
   return (
     <>

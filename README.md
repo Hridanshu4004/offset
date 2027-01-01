@@ -48,10 +48,11 @@ The solver tries every whole-second offset with every way of matching cases to v
 
 In the app you can also:
 
-- drag the offset slider to see a route break, and try out a check before anyone makes it
+- drag the clock slider to see a route break, then select a photo or trip time to compare the same trip across clock settings
+- try out the result of a check and undo it without changing the confirmed readings
 - open **What the AI read**, then confirm or correct each reading
 - open **What should we check?** and use **Is it worth waiting to look?** to enter the cost of a wrong delivery, a recall and a stop. It shows how likely a wrong case must be before each choice is the cheapest. It never assumes a chance.
-- copy a **driver message** that follows the verdict
+- preview the **Driver message** and choose **Copy message** to put it on the clipboard
 - enter your own times under **Try your own** and share them as a link
 
 ## Where AI is used, and where it is not
