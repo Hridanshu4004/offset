@@ -1,5 +1,5 @@
 import { caseLabel, checkTitle, explainFlip, explainTrip, outcomeText, vanName } from '../engine/explain'
-import { rankChecks } from '../engine/nextCheck'
+import { rankChecks, type RankedCheck, type WhatIf } from '../engine/nextCheck'
 import { sensitivity, type Status } from '../engine/sensitivity'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
@@ -7,7 +7,12 @@ import { verdict } from '../engine/verdict'
 const firmness = (s: Status) => (s === 'open' ? 'still open' : s)
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export function Findings({ solution }: { solution: Solution }) {
+interface Props {
+  solution: Solution
+  onTry: (whatIf: WhatIf) => void
+}
+
+export function Findings({ solution, onTry }: Props) {
   const { scene } = solution
   const { kind } = verdict(solution)
   const { conclusions, flips } = sensitivity(solution)
@@ -18,29 +23,29 @@ export function Findings({ solution }: { solution: Solution }) {
     c.kind === 'pairing' && c.vanId === scene.need.vanId && c.status !== 'ruled out' ? [c] : [],
   )
 
+  const outcomes = (ranked: RankedCheck) => (
+    <>
+      <h3>{checkTitle(scene, ranked)}</h3>
+      <ul>
+        {ranked.outcomes.map((o) => (
+          <li key={o.key} className={o.verdict === 'CHECK_FIRST' ? 'stuck' : ''}>
+            <button type="button" className="try" onClick={() => onTry({ check: ranked.check, key: o.key })}>
+              {outcomeText(scene, ranked, o)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+
   return (
     <section className="findings">
       <h2>Best next check</h2>
       {kind === 'CHECK_FIRST' && best ? (
         <>
-          <h3>{checkTitle(scene, best)}</h3>
-          <ul>
-            {best.outcomes.map((o) => (
-              <li key={o.key}>{outcomeText(scene, best, o)}</li>
-            ))}
-          </ul>
-          {clock && clock !== best && (
-            <>
-              <h3>{checkTitle(scene, clock)}</h3>
-              <ul>
-                {clock.outcomes.map((o) => (
-                  <li key={o.key} className={o.verdict === 'CHECK_FIRST' ? 'stuck' : ''}>
-                    {outcomeText(scene, clock, o)}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <p className="note">Choose a result to see what it would decide.</p>
+          {outcomes(best)}
+          {clock && clock !== best && outcomes(clock)}
         </>
       ) : kind === 'CONFLICT' ? (
         <p>Recheck the readings and limits. Something entered is wrong.</p>

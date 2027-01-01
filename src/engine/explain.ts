@@ -1,6 +1,6 @@
-import type { Outcome, RankedCheck } from './nextCheck'
+import type { Outcome, RankedCheck, WhatIf } from './nextCheck'
 import type { Conclusion, Flip } from './sensitivity'
-import { routesLeft } from './solve'
+import { caseInVan, routesLeft } from './solve'
 import type { Claim, Failure, Scene, Solution, VerdictKind } from './types'
 import { verdict } from './verdict'
 
@@ -122,6 +122,36 @@ export function outcomeText(scene: Scene, { check }: RankedCheck, o: Outcome): s
   const found = check.kind === 'exact_offset' ? `${o.key} s` : caseLabel(scene, o.key)
   const left = o.routesLeft === 1 ? '1 route left' : `${o.routesLeft} routes left`
   return `${capital(found)}: ${left}, ${VERDICT_LABEL[o.verdict].toLowerCase()}`
+}
+
+export function explainWhatIf(scene: Scene, { check, key }: WhatIf): string {
+  return check.kind === 'exact_offset'
+    ? `What if the dock clock turns out to be exactly ${key} s ahead?`
+    : `What if someone looks and finds the ${caseLabel(scene, key)} marking in the ${vanName(scene, check.vanId)}?`
+}
+
+const offsetList = (ns: number[]): string => {
+  const run = ns.length > 2 && ns.at(-1)! - ns[0]! === ns.length - 1
+  return run ? `${ns[0]} to ${ns.at(-1)}` : ns.join(' or ')
+}
+
+/** What each decision risks while routes still disagree. Null once the answer is settled. */
+export function explainRisk(solution: Solution): string | null {
+  const { scene, survivors } = solution
+  const { kind, possibleCaseIds } = verdict(solution)
+  if (kind !== 'CHECK_FIRST') return null
+  const { vanId, caseId } = scene.need
+  const fitsAt = (right: boolean) =>
+    offsetList(
+      [...new Set(survivors.filter((p) => (caseInVan(p, vanId) === caseId) === right).map((p) => p.offset))].sort(
+        (a, b) => a - b,
+      ),
+    )
+  const wrong = possibleCaseIds.filter((id) => id !== caseId).map((id) => `the ${caseName(scene, id)}`)
+  return (
+    `Let it go now: wrong if it holds ${wrong.join(' or ')} (fits at offset ${fitsAt(false)}). ` +
+    `Recall it now: a wasted trip if it holds the ${caseName(scene, caseId)} (fits at offset ${fitsAt(true)}).`
+  )
 }
 
 /** What we can say about a case's trip, given how firmly it is known. */

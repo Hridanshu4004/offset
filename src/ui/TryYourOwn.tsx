@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { afterCheck, type WhatIf } from '../engine/nextCheck'
 import { MAX_CASES, MIN_CASES, solve } from '../engine/solve'
 import { addCase, ownScene, removeCase, type OwnForm } from '../scenes/own'
 import { Corridor } from './Corridor'
 import { Findings } from './Findings'
 import { VerdictBar } from './VerdictBar'
+import { Working } from './Working'
 
 interface Props {
   form: OwnForm
@@ -11,9 +13,25 @@ interface Props {
   onReset: () => void
 }
 
-export function TryYourOwn({ form, onForm, onReset }: Props) {
+export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
+  const [whatIf, setWhatIf] = useState<WhatIf | null>(null)
+  const [working, setWorking] = useState(false)
+  // A what-if belongs to the numbers it was tried on, so any edit ends it.
+  const onForm = (next: OwnForm) => {
+    setWhatIf(null)
+    setForm(next)
+  }
+  const onReset = () => {
+    setWhatIf(null)
+    reset()
+  }
   const { scene, errors } = useMemo(() => ownScene(form), [form])
-  const solution = useMemo(() => (scene ? solve(scene) : null), [scene])
+  const solution = useMemo(() => (scene ? solve(whatIf ? afterCheck(scene, whatIf) : scene) : null), [scene, whatIf])
+  // The chart keeps the full offset range, but a marking seen in a van applies at every offset.
+  const start = useMemo(
+    () => (scene && solution ? solve({ ...scene, sightings: solution.scene.sightings }) : null),
+    [scene, solution],
+  )
   const [picked, setPicked] = useState(-Infinity)
   const range = solution?.scene.offset.value
   const offset = range ? Math.min(range.max, Math.max(range.min, picked)) : 0
@@ -42,7 +60,12 @@ export function TryYourOwn({ form, onForm, onReset }: Props) {
   return (
     <main>
       {solution ? (
-        <VerdictBar solution={solution} />
+        <VerdictBar
+          solution={solution}
+          whatIf={whatIf}
+          onUndo={() => setWhatIf(null)}
+          onWorking={() => setWorking(true)}
+        />
       ) : (
         <section className="verdict invalid" aria-live="polite">
           <h2>No verdict yet</h2>
@@ -133,13 +156,16 @@ export function TryYourOwn({ form, onForm, onReset }: Props) {
             Start again from the main case
           </button>
         </section>
-        {solution && (
+        {solution && start && (
           <>
-            <Corridor start={solution} solution={solution} offset={offset} onOffset={setPicked} />
-            <Findings solution={solution} />
+            <Corridor start={start} solution={solution} offset={offset} onOffset={setPicked} />
+            <Findings solution={solution} onTry={setWhatIf} />
           </>
         )}
       </div>
+      {working && solution && start && (
+        <Working start={start} solution={solution} photos={{}} onClose={() => setWorking(false)} />
+      )}
     </main>
   )
 }

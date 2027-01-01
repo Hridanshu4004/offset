@@ -1,5 +1,5 @@
 import { caseInVan, routesLeft } from './solve'
-import type { Possibility, Solution, VerdictKind } from './types'
+import type { Possibility, Scene, Solution, VerdictKind } from './types'
 import { verdictFor } from './verdict'
 
 export type Check =
@@ -32,8 +32,26 @@ export function availableChecks({ scene }: Solution): Check[] {
   ]
 }
 
+/** A check and the result we imagine it giving. */
+export interface WhatIf {
+  check: Check
+  /** Same meaning as Outcome.key. */
+  key: string
+}
+
+/** The scene as it would be if the check gave this result. */
+export function afterCheck(scene: Scene, { check, key }: WhatIf): Scene {
+  const imagined = { basis: 'assumed' as const, source: 'What if' }
+  if (check.kind === 'exact_offset') {
+    return { ...scene, offset: { ...imagined, value: { min: Number(key), max: Number(key) } } }
+  }
+  const sighting = { ...imagined, value: { caseId: key, vanId: check.vanId } }
+  return { ...scene, sightings: [...(scene.sightings ?? []), sighting] }
+}
+
 /**
- * Split what is still possible by each check's outcome and rank by the worst case.
+ * Split what is still possible by each check's outcome. Checks that decide whatever they
+ * find come first, then those that leave the fewest routes in the worst case.
  * No probabilities: we have no basis for any.
  */
 export function rankChecks(solution: Solution, checks = availableChecks(solution)): RankedCheck[] {
@@ -59,13 +77,13 @@ export function rankChecks(solution: Solution, checks = availableChecks(solution
     }
   })
 
-  // Ties go to the check that always decides, then to the van we are asked about.
+  // Ties go to the van we are asked about.
   const isNeeded = (r: RankedCheck) =>
     r.check.kind === 'read_sticker' && r.check.vanId === scene.need.vanId
   return ranked.sort(
     (a, b) =>
-      a.worstRoutesLeft - b.worstRoutesLeft ||
       Number(b.alwaysDecides) - Number(a.alwaysDecides) ||
+      a.worstRoutesLeft - b.worstRoutesLeft ||
       Number(isNeeded(b)) - Number(isNeeded(a)),
   )
 }

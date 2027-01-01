@@ -77,8 +77,8 @@ function RouteChart({ scene, p, offset, scale }: { scene: Scene; p: Possibility;
           return <line className="trip" x1={s.x} y1={s.y} x2={e.x} y2={e.y} />
         }
         const gap = point(0.5)
-        // With more cases, alternate the heights so neighbouring labels do not overlap.
-        const ok = point(rows > 2 && i % 2 ? 0.56 : 0.3)
+        // With more cases or a narrow screen, alternate the heights so labels do not overlap.
+        const ok = point((rows > 2 || width < 500) && i % 2 ? 0.56 : 0.3)
         // The reason sits in the case's own row, outside its window, clear of every line.
         const tooSlow = failure?.kind === 'too_slow'
         const glyphX = failure && !tooSlow ? x(left + t.limits.max) + 12 : x(left + t.limits.min) - 12
@@ -103,7 +103,9 @@ function RouteChart({ scene, p, offset, scale }: { scene: Scene; p: Possibility;
                   y={rowY(i) + 9.5}
                   textAnchor={tooSlow ? 'start' : 'end'}
                 >
-                  {explainFailure(scene, failure)}
+                  {failure.kind === 'contradicts_sighting'
+                    ? `${caseLabel(scene, failure.seenCaseId)} seen here`
+                    : explainFailure(scene, failure)}
                 </text>
               </>
             ) : (
@@ -176,7 +178,7 @@ export function Corridor({ start, solution, offset, onOffset }: Props) {
   const fits = here.filter((p) => p.possible).length
   const summary =
     (fits === here.length ? 'every route fits' : `${fits} of ${here.length} routes fit`) +
-    (isAllowed(offset) ? '' : '. The flash check rules this offset out')
+    (isAllowed(offset) ? '' : '. The clock check rules this offset out')
   const scale = width > 0 ? makeScale(scene, width) : null
 
   return (
