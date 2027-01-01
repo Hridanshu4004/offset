@@ -146,6 +146,38 @@ describe('reading', () => {
   })
 })
 
+describe('two models', () => {
+  beforeEach(() => {
+    vi.stubEnv('OFFSET_VISION_MODEL', 'mistral:first, openai:second')
+    vi.stubEnv('MISTRAL_API_KEY', KEY)
+  })
+
+  test('the first is used when it works', async () => {
+    provider.mockResolvedValueOnce(mistral(dock))
+    expect((await post({ kind: 'still', image: PNG })).body).toEqual({ model: 'first', reading: dock })
+    expect(provider).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([401, 402, 403, 429, 500])('the second answers, under its own name, when the first returns %i', async (status) => {
+    provider.mockResolvedValueOnce(Response.json({}, { status })).mockResolvedValueOnce(openai(dock))
+    expect((await post({ kind: 'still', image: PNG })).body).toEqual({ model: 'second', reading: dock })
+    expect(provider).toHaveBeenCalledTimes(2)
+  })
+
+  test('a model without a key is skipped, and both are named when both can be tried', async () => {
+    expect(await api.GET().json()).toEqual({ model: 'first, then second' })
+    vi.stubEnv('MISTRAL_API_KEY', '')
+    expect(await api.GET().json()).toEqual({ model: 'second' })
+  })
+
+  test('if both fail, nothing is invented', async () => {
+    provider.mockImplementation(async () => Response.json({}, { status: 402 }))
+    const r = await post({ kind: 'still', image: PNG })
+    expect(r.status).toBe(502)
+    expect(r.body.reading).toBeUndefined()
+  })
+})
+
 describe('retry', () => {
   test.each([
     ['a broken time', { ...dock, timestamp: '16:99:00' }],

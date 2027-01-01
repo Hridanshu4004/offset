@@ -12,6 +12,10 @@ const { module: bench } = await runnerImport('/bench/ai.ts')
 if (!process.argv.includes('--report')) {
   const env = loadEnv('development', process.cwd(), '')
   for (const name of ['OFFSET_VISION_MODEL', 'OPENAI_API_KEY', 'MISTRAL_API_KEY', 'GEMINI_API_KEY']) process.env[name] ??= env[name] ?? ''
+  if (process.env.OFFSET_VISION_MODEL.includes(',')) {
+    console.error('Saved results must come from one model. Set OFFSET_VISION_MODEL to a single model for this run.')
+    process.exit(1)
+  }
   const { module: api } = await runnerImport('/api/read.ts')
   const { model } = await api.GET().json()
   if (!model) throw new Error('No AI key is set, so nothing was run.')

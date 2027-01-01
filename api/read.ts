@@ -17,7 +17,8 @@ import {
 
 export const config = { maxDuration: 60 }
 
-const TIMEOUT_MS = 25_000
+// Three tries must fit inside maxDuration.
+const TIMEOUT_MS = 18_000
 const MAX_BODY_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 2_000
 
 const PHOTO_RULES =
@@ -61,13 +62,23 @@ const json = (status: number, body: unknown) =>
 const KEY_NAMES = { openai: 'OPENAI_API_KEY', mistral: 'MISTRAL_API_KEY', gemini: 'GEMINI_API_KEY' } as const
 type Provider = keyof typeof KEY_NAMES
 
-function settings() {
-  const [, provider, model] = /^(openai|mistral|gemini):([\w.-]+)$/.exec(process.env.OFFSET_VISION_MODEL?.trim() ?? '') ?? []
-  if (!provider || !model) return null
-  const key = process.env[KEY_NAMES[provider as Provider]]?.trim()
-  return key ? { provider: provider as Provider, model, key } : null
+interface Settings {
+  provider: Provider
+  model: string
+  key: string
 }
-type Settings = NonNullable<ReturnType<typeof settings>>
+
+/** One or two models in the order to try them, such as "mistral:a,gemini:b". Any without a key are skipped. */
+function settings(): Settings[] {
+  return (process.env.OFFSET_VISION_MODEL ?? '')
+    .split(',')
+    .flatMap((entry) => {
+      const [, provider, model] = /^(openai|mistral|gemini):([\w.-]+)$/.exec(entry.trim()) ?? []
+      const key = process.env[KEY_NAMES[provider as Provider] ?? '']?.trim()
+      return provider && model && key ? [{ provider: provider as Provider, model, key }] : []
+    })
+    .slice(0, 2)
+}
 
 /* ---------- Rate limit ---------- */
 
@@ -276,9 +287,26 @@ async function readOnce(s: Settings, ask: Input) {
   return reading
 }
 
+/** Tries each model in order and says which one answered. The last one gets a second try if that could help. */
+async function readInOrder(models: Settings[], ask: Input) {
+  for (const s of models.slice(0, -1)) {
+    try {
+      return { model: s.model, reading: await readOnce(s, ask) }
+    } catch (e) {
+      if (!(e instanceof Failure)) throw e
+    }
+  }
+  const last = models.at(-1)!
+  const reading = await readOnce(last, ask).catch((e: unknown) => {
+    if (e instanceof Failure && e.retry) return readOnce(last, ask)
+    throw e
+  })
+  return { model: last.model, reading }
+}
+
 /** For the benchmark script only. No route reaches it, so visitors cannot ask the AI for a decision. */
 export async function askForBenchmark(q: Question): Promise<unknown> {
-  const s = settings()
+  const [s] = settings()
   if (!s) throw new Error('No AI key is set.')
   return askOnce(s, q, 100_000) // slow answers still count
 }
@@ -287,21 +315,17 @@ export async function askForBenchmark(q: Question): Promise<unknown> {
 
 /** Says whether live reading is available. Never says anything about the key. */
 export function GET(): Response {
-  return json(200, { model: settings()?.model ?? null })
+  return json(200, { model: settings().map((s) => s.model).join(', then ') || null })
 }
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const s = settings()
-    if (!s) throw new Failure(503, 'No AI key is set on this server.')
+    const models = settings()
+    if (!models.length) throw new Failure(503, 'No AI key is set on this server.')
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
     if (!allow(ip)) throw new Failure(429, 'Too many readings. Wait a minute, or type the values in.')
     const ask = await readInput(request)
-    const reading = await readOnce(s, ask).catch((e: unknown) => {
-      if (e instanceof Failure && e.retry) return readOnce(s, ask)
-      throw e
-    })
-    return json(200, { model: s.model, reading })
+    return json(200, await readInOrder(models, ask))
   } catch (e) {
     if (e instanceof Failure) return json(e.status, { error: e.message })
     return json(500, { error: 'The reading failed.' })

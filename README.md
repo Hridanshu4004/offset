@@ -123,7 +123,7 @@ npm run check    # 153 tests, type check and production build
 npm run bench    # rebuild the benchmark results
 ```
 
-**To try AI reading,** copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching key, and restart `npm run dev`. The key stays on the server. We used `gemini:gemini-3.5-flash-lite`, whose free tier allows only a small number of calls a day. `npm run record` saves real replies for offline replay.
+**To try AI reading,** copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching key, and restart `npm run dev`. The key stays on the server. We used `gemini:gemini-3.5-flash-lite`, whose free tier allows only a small number of calls a day. You can give two models separated by a comma, and the second is used when the first fails. `npm run record` saves real replies from one model for offline replay.
 
 On Windows, if every test file fails to load, open the folder with a capital drive letter (`C:`, not `c:`).
 
