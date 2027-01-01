@@ -142,6 +142,8 @@ export function App() {
         <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />
       ) : (
         <main>
+          <div className="stage">
+          <div className="decision">
           <VerdictBar
             solution={solution}
             whatIf={whatIf}
@@ -150,8 +152,10 @@ export function App() {
             onCheck={() => document.querySelector<HTMLButtonElement>('.findings .try')?.focus()}
           />
           <Steps file={file} current={stepId} onPick={pickStep} />
+          </div>
+          <Corridor key={key} photos={photos} start={start} solution={solution} offset={offset} onOffset={setOffset} />
+          </div>
           <div className="columns">
-            <Corridor start={start} solution={solution} offset={offset} onOffset={setOffset} />
             <Evidence
               solution={solution}
               photos={photos}

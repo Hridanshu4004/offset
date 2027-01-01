@@ -1,8 +1,4 @@
-import { solve } from '../engine/solve'
-import { sceneAtStep, type SceneFile } from '../scenes'
-
-const fitting = (file: SceneFile, id: string) =>
-  solve(sceneAtStep(file, id)).routes.filter((r) => r.possibleOffsets.length > 0).length
+import type { SceneFile } from '../scenes'
 
 interface Props {
   file: SceneFile
@@ -11,25 +7,22 @@ interface Props {
 }
 
 export function Steps({ file, current, onPick }: Props) {
-  // Blurred and exact are two versions of the same flash check, so each is
-  // compared with the last step before any clock check.
-  const lastUncalibrated = file.steps.filter((s) => !s.offset).at(-1)!.id
+  const { min, max } = file.scene.offset.value
   return (
-    <div className="steps" role="group" aria-label="Evidence available">
-      {file.steps.map((s, i) => {
-        const before = s.offset ? lastUncalibrated : file.steps[i - 1]?.id
-        const now = fitting(file, s.id)
+    <section className="steps" aria-label="Evidence timeline">
+      <h2 className="eyebrow">Evidence</h2>
+      {file.steps.map((step) => {
+        const range = step.offset?.value
+        const detail = range
+          ? range.min === range.max ? `Exactly ${range.min} s ahead` : `${range.min} or ${range.max} s ahead`
+          : step.claims?.length ? `“${step.claims[0]!.quote}”` : `Dock clock is ${min} to ${max} s ahead`
         return (
-          <button key={s.id} type="button" aria-pressed={s.id === current} onClick={() => onPick(s.id)}>
-            <b>{s.label}</b>
-            <span>
-              {before
-                ? `Routes: ${fitting(file, before)} before, ${now} after`
-                : `Routes that fit: ${now}`}
-            </span>
+          <button key={step.id} aria-pressed={step.id === current} onClick={() => onPick(step.id)}>
+            <b>{step.label.split(' (')[0]}</b>
+            <span>{detail}</span>
           </button>
         )
       })}
-    </div>
+    </section>
   )
 }
