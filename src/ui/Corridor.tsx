@@ -12,7 +12,7 @@ interface Props {
   solution: Solution
   photos?: Record<string, string>
   offset: number
-  onOffset: (n: number) => void
+  onOffset?: (n: number) => void
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -43,7 +43,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
   const pair = here.length === 2
   // Follow the witness's story to the point where it breaks, unless the reader picked a story.
   const picked = selection?.solution === solution && here.find((p) => p.route.id === selection.id)
-  const focus = scene.sightings?.length || !pair ? here.find((p) => p.possible)
+  const focus = scene.sightings?.length || !pair || (!onOffset && allowed.min === allowed.max) ? here.find((p) => p.possible)
     : here.find((p) => !p.possible) ?? (claim && here.find((p) => caseInVan(p, claim.vanId) === claim.caseId))
   const active = picked || focus || here[0]!
   const summary = isAllowed(offset) ? `${fits} of ${here.length} routes fit` : 'The clock check rules this value out.'
@@ -54,7 +54,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
           {here.map((p, i) => {
             const label = caseLabel(scene, caseInVan(p, target.vanId))
             return (
-              <button key={p.route.id} aria-pressed={active === p} onClick={() => select({ solution, id: p.route.id })}>
+              <button key={p.route.id} disabled={!onOffset} aria-pressed={active === p} onClick={() => select({ solution, id: p.route.id })}>
                 <span className="eyebrow">Story {i ? 'B' : 'A'}</span>
                 <b><Glyph label={label} /> {capital(label)} went {target.label}</b>
                 <span className={p.possible ? 'fits' : 'fails'}>{p.possible ? '✓ Fits' : '× Impossible'}</span>
@@ -78,7 +78,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
           <Picture scene={scene} photos={photos} width={width} glide={glide} active={active} stories={here} />
         ) : <TripList scene={scene} active={active} />}
       </div>
-      <div className="slider">
+      {onOffset ? <div className="slider">
         <div>
           <label htmlFor="offset">If the dock clock is ahead by <output htmlFor="offset">{offset} s</output></label>
           <p>{isAllowed(offset) ? 'Try a time without changing the verdict.' : summary}</p>
@@ -90,7 +90,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
             {ticks.map((t) => <span key={t} className={isAllowed(t) ? '' : 'out'}>{t}</span>)}
           </div>
         </div>
-      </div>
+      </div> : <p className="tour-clock">Dock clock shown {offset} s ahead</p>}
       <p className="sr" aria-live="polite">{describe(solution, active)}</p>
     </section>
   )
@@ -125,7 +125,7 @@ function Picture({ scene, photos, width, glide, active, stories }: PictureProps)
   const dockX = (id: string) => scaled
     ? timeX(scene.arrivals.find((a) => a.vanId === id)!.time.value - glide)
     : width * ((id === early!.vanId ? compact ? .29 : .49 : compact ? .75 : .83) - shift * (compact ? .06 : .14))
-  const height = compact ? 140 : 118
+  const height = compact ? 122 : 118
   const other = stories.find((s) => s !== active)!
   const { min: fastest, max: slowest } = scene.trip.value
   const line = (p: Possibility) => p.trips.map((t) => {

@@ -115,10 +115,13 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
   const vanIds = [...new Set(draft.stills.filter((s) => s.camera === 'dock').map(vanIdOf))].filter(Boolean)
 
   return (
-    <dialog ref={dialog} className="review" aria-labelledby="review-h" onClose={onClose}>
+    <dialog ref={dialog} className="review readings" aria-labelledby="review-h" onClose={onClose}>
       <header>
         <h2 id="review-h">Check the readings</h2>
-        <p>Nothing here reaches the verdict until you confirm it. The verdict is then worked out by the solver, not by AI.</p>
+        <p>{draft.stills.some((s) => s.origin.kind !== 'hand') ? 'AI suggested these readings. ' : ''}
+          Check each photo and correct any mistakes. Only confirmed readings reach the solver.</p>
+      </header>
+      <div className="scroll">
         <div className="actions">
           {model && (
             <button type="button" disabled={busy} onClick={() => void readPhotos()}>
@@ -142,19 +145,33 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                     : 'Live AI reading is off here and none has been recorded. Type or correct the values by hand.'}
           </span>
         </div>
-      </header>
-
-      <div className="scroll">
         <fieldset disabled={busy}>
           <legend className="sr">Readings</legend>
           <ul className="photos">
             {draft.stills.map((s, i) => {
               const edit = (change: Partial<StillRow>) => setStill(s.id, (r) => ({ ...r, ...change, edited: true }))
               const problems = stillProblems(s)
+              // The validator returns messages for the whole photo. Keep its wording at the relevant field.
+              const error = (field: 'camera' | 'time' | 'marking' | 'van') => {
+                const match = problems.find((p) => {
+                  if (p.startsWith('Choose')) return field === 'camera'
+                  if (p.startsWith('Enter the time')) return field === 'time'
+                  if (p.startsWith('Enter the van')) return field === 'van'
+                  return field === 'marking'
+                })
+                const group = built.errors.find((p) => {
+                  if (field === 'camera') return p.includes('Each case needs')
+                  if (field === 'marking' && s.camera === 'desk') return p.includes('same marking') || p.startsWith('No desk')
+                  if (field === 'van' && s.camera === 'dock') return p.includes('same van') || p.startsWith('No dock')
+                  return false
+                })
+                return <Problem text={match ?? group} />
+              }
               return (
                 <li key={s.id} className={problems.length ? 'bad' : ''}>
                   <img src={s.src} alt={`Photo ${i + 1}, to compare with the values below`} />
                   <small>{originLabel(s)}</small>
+                  {s.camera === 'dock' && <b className="dock-note">Dock camera · marking not visible</b>}
                   <Problem text={failed[s.id]} />
                   <Field label="Camera">
                     <select value={s.camera} onChange={(e) => edit({ camera: e.target.value as Camera })}>
@@ -163,20 +180,21 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                       {s.camera === 'unknown' && <option value="unknown">not known</option>}
                     </select>
                   </Field>
+                  {error('camera')}
                   <Field label="Time">
                     <input value={s.time} onChange={(e) => edit({ time: e.target.value })} />
                   </Field>
+                  {error('time')}
                   <Field label="Marking">
                     <input list="markings" value={s.marking} onChange={(e) => edit({ marking: e.target.value })} />
                   </Field>
+                  {error('marking')}
                   {s.camera === 'dock' && (
                     <Field label="Van">
                       <input value={s.van} onChange={(e) => edit({ van: e.target.value })} />
                     </Field>
                   )}
-                  {problems.map((p) => (
-                    <Problem key={p} text={p} />
-                  ))}
+                  {error('van')}
                   {s.cannotSee.length > 0 && <p className="unseen">AI says it cannot see: {s.cannotSee.join('; ')}</p>}
                 </li>
               )
@@ -231,6 +249,7 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
               </button>
             </div>
             <Problem text={failed.note} />
+            <Problem text={built.errors.find((e) => e.includes('claim'))} />
             {draft.claims.length === 0 && <p>No claims. The volunteer step will not be shown.</p>}
             {draft.claims.map((c, i) => (
               <div key={i} className="claim">
@@ -299,6 +318,7 @@ export function Review({ base, start, onConfirm, onClose }: Props) {
                 </div>
               )
             })}
+            <Problem text={built.errors.find((e) => e.toLowerCase().includes('flash'))} />
           </details>
         </fieldset>
       </div>
@@ -335,7 +355,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Problem({ text }: { text: string | undefined }) {
-  return text ? <p className="problem">{text}</p> : null
+  return text ? <p className="problem" role="alert">{text}</p> : null
 }
 
 interface PickProps {

@@ -20,6 +20,7 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
   }
   const onReset = () => {
     setWhatIf(null)
+    setPicked(-Infinity)
     reset()
   }
   const { scene, errors } = useMemo(() => ownScene(form), [form])
@@ -44,6 +45,7 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
         <label key={end}>
           {end === 'min' ? 'from' : 'to'}
           <input
+            aria-label={`${title} ${end}`}
             inputMode="numeric"
             value={form[key][end]}
             onChange={(e) => onForm({ ...form, [key]: { ...form[key], [end]: e.target.value } })}
@@ -55,7 +57,7 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
   )
 
   return (
-    <main>
+    <main className="own-columns">
       {!solution && (
         <section className="verdict invalid" aria-live="polite">
           <h2>No verdict yet</h2>
@@ -69,10 +71,9 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
           </div>
         </section>
       )}
-      <div className="columns own-columns">
         <section className="own" aria-labelledby="own-h">
-          <h2 id="own-h">Your own numbers</h2>
-          <p className="note">It starts as the main case. Change anything and the verdict follows.</p>
+          <h2 id="own-h">Try your own</h2>
+          <p className="note">Change a time or marking to see the verdict update.</p>
           <div className="own-rows">
             <b>Case marking</b>
             <b>Left the desk</b>
@@ -142,20 +143,21 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
               </select>
             </label>
           </fieldset>
+          <div className="share">
           <CopyButton
             className="link"
-            label="Copy a link to these numbers"
+            label="Copy share link"
             text={() => `${location.origin}${location.pathname}${toHash(form)}`}
           />
           <button type="button" className="link" onClick={onReset}>
-            Start again from the main case
+            Reset to main case
           </button>
+          </div>
         </section>
         {solution && start && (
           <CaseView start={start} solution={solution} whatIf={whatIf}
             offset={offset} onOffset={setPicked} onUndo={() => setWhatIf(null)} onTry={setWhatIf} />
         )}
-      </div>
     </main>
   )
 }

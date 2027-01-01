@@ -70,6 +70,7 @@ export function App() {
   }
   const goTo = (at: number) => {
     const stop = TOUR[at]!
+    window.scrollTo(0, 0)
     setTour(at)
     setTrying(false)
     setKey(stop.scene)
@@ -79,6 +80,7 @@ export function App() {
   }
   const endTour = () => {
     setTour(null)
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.walk')?.focus())
     setKey('main')
     setStepId(confirmed.main.file.steps[0]!.id)
     setOffset(confirmed.main.file.scene.offset.value.min)
@@ -104,34 +106,33 @@ export function App() {
     setOffset((o) => clamp(o, min, max))
   }
 
+  if (tour !== null) {
+    return <Tour at={tour} now={solution} photos={photos} start={start} onGo={goTo} onEnd={endTour} />
+  }
   return (
-    <div className={tour === null ? 'page' : 'page touring'}>
-      {tour !== null ? (
-        <Tour at={tour} now={solution} start={start} onGo={goTo} onEnd={endTour} />
-      ) : (
-        <header className="top">
-          <h1>
-            <svg viewBox="0 0 38 36" aria-hidden="true">
-              <circle cx="15" cy="15" r="11" />
-              <circle cx="23" cy="21" r="11" />
-            </svg>
-            Offset
-          </h1>
-          <div className="switch" role="group" aria-label="Case">
-            {(['main', 'second', 'own'] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={k === (trying ? 'own' : key)} onClick={() => pickTab(k)}>
-                {LABELS[k]}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="walk" onClick={() => goTo(0)}>
-            <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
-              <path fill="currentColor" d="M1 1v14l12-7z" />
-            </svg>
-            Walk me through it
-          </button>
-        </header>
-      )}
+    <div className="page">
+      <header className="top">
+        <h1>
+          <svg viewBox="0 0 38 36" aria-hidden="true">
+            <circle cx="15" cy="15" r="11" />
+            <circle cx="23" cy="21" r="11" />
+          </svg>
+          Offset
+        </h1>
+        <div className="switch" role="group" aria-label="Case">
+          {(['main', 'second', 'own'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={k === (trying ? 'own' : key)} onClick={() => pickTab(k)}>
+              {LABELS[k]}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="walk" onClick={() => goTo(0)}>
+          <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
+            <path fill="currentColor" d="M1 1v14l12-7z" />
+          </svg>
+          Walk me through it
+        </button>
+      </header>
       {trying ? (
         <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />
       ) : (
