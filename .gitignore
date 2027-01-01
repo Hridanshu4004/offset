@@ -1,0 +1,11 @@
+.env*
+!.env.example
+node_modules/
+dist/
+coverage/
+.vercel/
+.claude/settings.local.json
+*.tsbuildinfo
+*.log
+# HackOrbit's own document, kept locally for reference only
+HackOrbit-AI-Problem-Statements*.pdf
