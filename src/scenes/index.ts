@@ -35,7 +35,7 @@ const sceneFile = z.object({
   trip: rangeFact,
   need: z.object({ vanId: z.string(), caseId: z.string() }),
   steps: z.array(
-    z.object({ id: z.string(), label: z.string(), offset: rangeFact.optional(), claim: claim.optional() }),
+    z.object({ id: z.string(), label: z.string(), offset: rangeFact.optional(), claims: z.array(claim).optional() }),
   ),
 })
 
@@ -44,7 +44,7 @@ export interface Step {
   id: string
   label: string
   offset?: Fact<Range> | undefined
-  claim?: Claim | undefined
+  claims?: Claim[] | undefined
 }
 
 export interface SceneFile {
@@ -69,7 +69,7 @@ export function sceneAtStep({ scene, steps }: SceneFile, stepId: string): Scene 
     (s, step) => ({
       ...s,
       offset: step.offset ?? s.offset,
-      claims: step.claim ? [...(s.claims ?? []), step.claim] : s.claims,
+      claims: step.claims ? [...(s.claims ?? []), ...step.claims] : s.claims,
     }),
     scene,
   )

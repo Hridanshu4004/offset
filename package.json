@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "record": "node scripts/record.mjs",
     "check": "npm test && npm run build"
   },
   "dependencies": {

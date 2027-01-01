@@ -17,13 +17,15 @@
     {
       "id": "volunteer",
       "label": "Volunteer",
-      "claim": {
-        "caseId": "stripes",
-        "vanId": "north",
-        "speaker": "the volunteer",
-        "certainty": "I think",
-        "quote": "I think the stripes went north."
-      }
+      "claims": [
+        {
+          "caseId": "stripes",
+          "vanId": "north",
+          "speaker": "the volunteer",
+          "certainty": "I think",
+          "quote": "I think the stripes went north."
+        }
+      ]
     },
     {
       "id": "blurred",

@@ -10,6 +10,9 @@ Deadline: 2 Jan 2027, 11:00 IST. Aim to submit by 10:00.
 - `npm run typecheck`: TypeScript, no output
 - `npm run build`: typecheck and production build
 - `npm run check`: tests, then build. Run before every commit.
+- `npm run record`: save real AI readings to `src/recorded/`. Needs a key in `.env`.
+
+On Windows, run tests from a path with a capital `C:`. From `c:` Vitest loads twice and every file fails.
 
 ## Rules
 
@@ -28,6 +31,7 @@ Work one phase at a time: passing checks, a commit, a 5-line summary, then stop.
 - `src/engine/`: pure solver. No React, network or AI.
 - `src/scenes/`: scene data as JSON
 - `src/ui/`: screens and components
+- `src/readings/`: AI reply schemas, the unconfirmed draft, and `buildScene`, the only way from a draft to the solver
 - `api/read.ts`: the only place that calls an AI provider
 - `src/recorded/`: saved real AI responses
 - `bench/`: benchmark script and saved results
