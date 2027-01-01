@@ -9,3 +9,5 @@ coverage/
 *.log
 # HackOrbit's own document, kept locally for reference only
 HackOrbit-AI-Problem-Statements*.pdf
+# Working notes, kept locally
+BRIEF.md

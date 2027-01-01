@@ -1,0 +1,39 @@
+{
+  "id": "main",
+  "title": "Main case: projector and sound mixer",
+  "departures": [
+    { "caseId": "circle", "label": "circle", "contents": "projector", "time": "16:02:10", "source": "Camera A still, desk" },
+    { "caseId": "stripes", "label": "stripes", "contents": "sound mixer", "time": "16:02:14", "source": "Camera A still, desk" }
+  ],
+  "arrivals": [
+    { "vanId": "north", "label": "north", "time": "16:02:23", "source": "Camera B still, dock" },
+    { "vanId": "south", "label": "south", "time": "16:02:26", "source": "Camera B still, dock" }
+  ],
+  "offset": { "value": { "min": 5, "max": 7 }, "basis": "stated", "source": "Problem statement" },
+  "trip": { "value": { "min": 4, "max": 11 }, "basis": "stated", "source": "Problem statement" },
+  "need": { "vanId": "north", "caseId": "circle" },
+  "steps": [
+    { "id": "cameras", "label": "Cameras only" },
+    {
+      "id": "volunteer",
+      "label": "Volunteer",
+      "claim": {
+        "caseId": "stripes",
+        "vanId": "north",
+        "speaker": "the volunteer",
+        "certainty": "I think",
+        "quote": "I think the stripes went north."
+      }
+    },
+    {
+      "id": "blurred",
+      "label": "Blurred flash (6 or 7)",
+      "offset": { "value": { "min": 6, "max": 7 }, "basis": "seen", "source": "Blurred flash photo (what-if)" }
+    },
+    {
+      "id": "exact",
+      "label": "Exact flash (7)",
+      "offset": { "value": { "min": 7, "max": 7 }, "basis": "seen", "source": "Flash at 16:03:00 on A and 16:03:07 on B" }
+    }
+  ]
+}

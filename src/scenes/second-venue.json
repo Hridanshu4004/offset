@@ -1,0 +1,24 @@
+{
+  "id": "second",
+  "title": "Second venue: our own fictional example",
+  "fictional": true,
+  "departures": [
+    { "caseId": "triangle", "label": "triangle", "time": "18:30:05", "source": "Fictional desk camera" },
+    { "caseId": "star", "label": "star", "time": "18:30:08", "source": "Fictional desk camera" }
+  ],
+  "arrivals": [
+    { "vanId": "east", "label": "east", "time": "18:30:17", "source": "Fictional dock camera" },
+    { "vanId": "west", "label": "west", "time": "18:30:20", "source": "Fictional dock camera" }
+  ],
+  "offset": { "value": { "min": 4, "max": 7 }, "basis": "stated", "source": "Fictional brief" },
+  "trip": { "value": { "min": 4, "max": 11 }, "basis": "stated", "source": "Fictional brief" },
+  "need": { "vanId": "east", "caseId": "star" },
+  "steps": [
+    { "id": "cameras", "label": "Cameras only" },
+    {
+      "id": "exact",
+      "label": "Exact flash (6)",
+      "offset": { "value": { "min": 6, "max": 6 }, "basis": "seen", "source": "Fictional flash pair" }
+    }
+  ]
+}
