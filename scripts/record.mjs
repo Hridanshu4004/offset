@@ -9,6 +9,10 @@ const env = loadEnv('development', process.cwd(), '')
 for (const name of ['OFFSET_VISION_MODEL', 'OPENAI_API_KEY', 'MISTRAL_API_KEY']) process.env[name] ??= env[name] ?? ''
 
 const { module: api } = await runnerImport('/api/read.ts')
+const { module: scenes } = await runnerImport('/src/scenes/index.ts')
+const { module: drafts } = await runnerImport('/src/readings/draft.ts')
+const { module: compare } = await runnerImport('/src/readings/compare.ts')
+const correct = drafts.handDraft(scenes.mainCase, {})
 const { model } = await api.GET().json()
 if (!model) {
   console.error('No AI key is set, so nothing was recorded. Fill in .env first (see .env.example).')
@@ -34,7 +38,9 @@ for (const file of readdirSync('stills').filter((f) => f.endsWith('.png'))) {
   try {
     const reading = await read({ kind: 'still', image: `data:image/png;base64,${bytes.toString('base64')}` })
     stills[file.replace('.png', '')] = { sha256: createHash('sha256').update(bytes).digest('hex'), reading }
-    console.log(file, JSON.stringify(reading))
+    console.log(`\n${file}`)
+    console.table(compare.compareStill(correct.stills.find((s) => file === `${s.id}.png`), reading))
+    console.log('Cannot see:', reading.cannotSee.join('; ') || '(nothing listed)')
   } catch (e) {
     failures++
     console.error(`${file}: ${e.message}`)
@@ -42,11 +48,10 @@ for (const file of readdirSync('stills').filter((f) => f.endsWith('.png'))) {
 }
 
 let note = null
-const { steps } = JSON.parse(readFileSync('src/scenes/main.json', 'utf8'))
-const text = steps.flatMap((s) => s.claims ?? []).map((c) => c.quote).join(' ')
+const text = correct.note
 try {
   note = { text, reading: await read({ kind: 'note', text }) }
-  console.log('note', JSON.stringify(note.reading))
+  console.log(`\nnote: ${text}\nread as: ${JSON.stringify(note.reading.claims)}`)
 } catch (e) {
   failures++
   console.error(`note: ${e.message}`)

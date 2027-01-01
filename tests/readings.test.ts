@@ -17,6 +17,7 @@ import {
   type Origin,
   type StillRow,
 } from '../src/readings/draft'
+import { compareStill } from '../src/readings/compare'
 import { recordings } from '../src/readings/recorded'
 import type { StillReading } from '../src/readings/schema'
 import { mainCase, sceneAtStep } from '../src/scenes'
@@ -64,6 +65,15 @@ describe('a dock photo never identifies a case', () => {
     expect(stillProblems(row)).toEqual([])
     expect(built(edit(2, row)).scene.arrivals[0]!.vanId).toBe('north')
   })
+})
+
+test('a reading is compared with the correct values field by field', () => {
+  const wrong = (r: StillReading) => compareStill(hand.stills[2]!, r).filter((c) => !c.ok)
+  expect(wrong(dockReading)).toEqual([])
+  expect(wrong({ ...dockReading, marking: 'circle', timestamp: null })).toEqual([
+    { field: 'time', read: '(nothing)', correct: '16:02:23', ok: false },
+    { field: 'marking', read: 'circle', correct: 'none visible', ok: false },
+  ])
 })
 
 describe('bad readings are reported, not guessed past', () => {

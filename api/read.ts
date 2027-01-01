@@ -204,6 +204,7 @@ async function askOnce(s: Settings, ask: Input) {
     })
     // The provider's own error text can quote the key or the input, so it stops here.
     if (r.status === 401 || r.status === 403) throw new Failure(502, 'The AI provider did not accept the server key.')
+    if (r.status === 402) throw new Failure(502, 'The AI account has no usage left, so nothing was read.')
     if (r.status === 429) throw new Failure(502, 'The AI provider is busy or out of credit.')
     if (!r.ok) throw new Failure(502, `The AI provider returned an error (${r.status}).`, r.status >= 500)
     reply = await r.json()

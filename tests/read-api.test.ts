@@ -156,6 +156,13 @@ describe('retry', () => {
   })
 })
 
+test('an account with no usage left is said plainly and not retried', async () => {
+  provider.mockResolvedValueOnce(Response.json({ type: 'billing_api_budget_exhausted' }, { status: 402 }))
+  const r = await post({ kind: 'still', image: PNG })
+  expect(r).toEqual({ status: 502, body: { error: 'The AI account has no usage left, so nothing was read.' } })
+  expect(provider).toHaveBeenCalledTimes(1)
+})
+
 describe('limits and privacy', () => {
   const big = `data:image/png;base64,${Buffer.alloc(3_000_003, 1).toString('base64')}`
   test.each([
@@ -186,7 +193,7 @@ describe('limits and privacy', () => {
 
   test('the key and the provider error text never come back, and nothing is logged', async () => {
     const logs = (['log', 'info', 'warn', 'error'] as const).map((m) => vi.spyOn(console, m))
-    for (const status of [400, 401, 429, 500]) {
+    for (const status of [400, 401, 402, 429, 500]) {
       provider.mockImplementation(async () => new Response(`bad key ${KEY}`, { status }))
       const r = await post({ kind: 'still', image: PNG })
       expect(r.status).toBe(502)
