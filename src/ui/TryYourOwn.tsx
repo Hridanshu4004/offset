@@ -66,6 +66,7 @@ export function TryYourOwn({ form, onForm: setForm, onReset: reset }: Props) {
           whatIf={whatIf}
           onUndo={() => setWhatIf(null)}
           onWorking={() => setWorking(true)}
+          onCheck={() => document.querySelector<HTMLButtonElement>('.findings .try')?.focus()}
         />
       ) : (
         <section className="verdict invalid" aria-live="polite">

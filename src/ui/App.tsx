@@ -116,11 +116,13 @@ export function App() {
         <Tour at={tour} now={solution} start={start} onGo={goTo} onEnd={endTour} />
       ) : (
         <header className="top">
-          <h1>Offset</h1>
-          <p>Which van took the case?</p>
-          <button type="button" className="walk" onClick={() => goTo(0)}>
-            Walk me through it
-          </button>
+          <h1>
+            <svg viewBox="0 0 38 36" aria-hidden="true">
+              <circle cx="15" cy="15" r="11" />
+              <circle cx="23" cy="21" r="11" />
+            </svg>
+            Offset
+          </h1>
           <div className="switch" role="group" aria-label="Case">
             {(['main', 'second', 'own'] as const).map((k) => (
               <button key={k} type="button" aria-pressed={k === (trying ? 'own' : key)} onClick={() => pickTab(k)}>
@@ -128,6 +130,12 @@ export function App() {
               </button>
             ))}
           </div>
+          <button type="button" className="walk" onClick={() => goTo(0)}>
+            <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
+              <path fill="currentColor" d="M1 1v14l12-7z" />
+            </svg>
+            Walk me through it
+          </button>
         </header>
       )}
       {trying ? (
@@ -139,6 +147,7 @@ export function App() {
             whatIf={whatIf}
             onUndo={() => setWhatIf(null)}
             onWorking={() => setWorking(true)}
+            onCheck={() => document.querySelector<HTMLButtonElement>('.findings .try')?.focus()}
           />
           <Steps file={file} current={stepId} onPick={pickStep} />
           <div className="columns">
