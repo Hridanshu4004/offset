@@ -10,6 +10,9 @@ const ROW = 15
 /** Room at each end so the first and last clock labels are never cut off. */
 const INSET = 30
 
+/** Five cases make 120 routes, far too many to draw. */
+const MAX_DRAWN = 4
+
 /** Does every case reach the dock in the order it left the desk? */
 function keepsOrder(scene: Scene, p: Possibility): boolean {
   const reached = [...scene.departures]
@@ -74,7 +77,8 @@ function RouteChart({ scene, p, offset, scale }: { scene: Scene; p: Possibility;
           return <line className="trip" x1={s.x} y1={s.y} x2={e.x} y2={e.y} />
         }
         const gap = point(0.5)
-        const ok = point(0.3)
+        // With more cases, alternate the heights so neighbouring labels do not overlap.
+        const ok = point(rows > 2 && i % 2 ? 0.56 : 0.3)
         // The reason sits in the case's own row, outside its window, clear of every line.
         const tooSlow = failure?.kind === 'too_slow'
         const glyphX = failure && !tooSlow ? x(left + t.limits.max) + 12 : x(left + t.limits.min) - 12
@@ -159,11 +163,16 @@ export function Corridor({ start, solution, offset, onOffset }: Props) {
   const allowed = solution.scene.offset.value
   const isAllowed = (o: number) => o >= allowed.min && o <= allowed.max
   const { min, max } = scene.offset.value
-  const ticks = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+  const all = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+  const ticks = all.length > 9 ? [min, max] : all
 
-  const here = start.possibilities
-    .filter((p) => p.offset === offset)
-    .sort((a, b) => Number(keepsOrder(scene, b)) - Number(keepsOrder(scene, a)))
+  const here = start.possibilities.filter((p) => p.offset === offset)
+  const crowded = here.length > MAX_DRAWN
+  const shown = here
+    .map((p) => ({ p, kept: Number(keepsOrder(scene, p)) }))
+    .sort((a, b) => (crowded ? Number(b.p.possible) - Number(a.p.possible) : 0) || b.kept - a.kept)
+    .slice(0, MAX_DRAWN)
+    .map((x) => x.p)
   const fits = here.filter((p) => p.possible).length
   const summary =
     (fits === here.length ? 'every route fits' : `${fits} of ${here.length} routes fit`) +
@@ -199,7 +208,7 @@ export function Corridor({ start, solution, offset, onOffset }: Props) {
       </div>
 
       <div ref={ref}>
-        {here.map((p) => {
+        {shown.map((p) => {
           const left = solution.routes.find((r) => r.route.id === p.route.id)!.possibleOffsets
           return (
             <article key={p.route.id} className={p.possible ? 'route' : 'route impossible'}>
@@ -210,7 +219,7 @@ export function Corridor({ start, solution, offset, onOffset }: Props) {
                     {vanName(scene, x.vanId)}
                   </span>
                 ))}
-                <small>{keepsOrder(scene, p) ? 'order kept' : 'one overtakes'}</small>
+                <small>{keepsOrder(scene, p) ? 'order kept' : here.length === 2 ? 'one overtakes' : 'order changed'}</small>
                 <strong>{p.possible ? 'Fits' : 'Impossible'}</strong>
               </h3>
               {scale && <RouteChart scene={scene} p={p} offset={glide} scale={scale} />}
@@ -227,6 +236,12 @@ export function Corridor({ start, solution, offset, onOffset }: Props) {
           )
         })}
       </div>
+      {crowded && (
+        <p className="key">
+          {shown.length} of {here.length} routes are drawn, those that fit first.
+          {fits > shown.length && ` ${fits - shown.length} more that fit are not drawn.`} The verdict uses them all.
+        </p>
+      )}
       <p className="key">
         <span className="key-window" aria-hidden="true" /> When each case could reach the dock:{' '}
         {scene.trip.value.min} to {scene.trip.value.max} s after it left the desk.

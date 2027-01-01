@@ -14,7 +14,7 @@ export function VerdictBar({ solution }: { solution: Solution }) {
   const { scene } = solution
   const { kind } = verdict(solution)
   const ruledOut =
-    kind === 'LET_IT_GO' || kind === 'RECALL'
+    solution.routes.length === 2 && (kind === 'LET_IT_GO' || kind === 'RECALL')
       ? solution.routes.map((r) => explainRuledOut(solution, r.route.id)).find(Boolean)
       : null
   return (

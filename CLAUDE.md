@@ -10,6 +10,7 @@ Deadline: 2 Jan 2027, 11:00 IST. Aim to submit by 10:00.
 - `npm run typecheck`: TypeScript, no output
 - `npm run build`: typecheck and production build
 - `npm run check`: tests, then build. Run before every commit.
+- `npm run bench`: run the benchmark and rewrite `bench/results.json` and `bench/RESULTS.md`.
 - `npm run record`: save real AI readings to `src/recorded/`. Needs a key in `.env`.
 
 On Windows, run tests from a path with a capital `C:`. From `c:` Vitest loads twice and every file fails.

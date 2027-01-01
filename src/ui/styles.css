@@ -106,6 +106,21 @@ blockquote.conflicts footer { color: var(--stop); font-weight: 700; }
 
 .link { border: 0; background: none; padding: 0; text-decoration: underline; color: var(--ink); font-weight: 700; }
 
+.verdict.invalid { grid-template-columns: auto 1fr; background: var(--panel); color: var(--ink); border: 2px solid var(--ink); }
+.verdict.invalid h2 { font-size: 36px; }
+.own-columns { margin-top: 12px; }
+.own { order: -1; }
+.own input, .own select { font: 14px var(--sans); color: inherit; background: #fff; border: 1px solid var(--soft); padding: 4px 6px; width: 100%; min-width: 0; }
+.own-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; font-size: 12px; }
+.own-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.own-buttons { display: flex; gap: 8px; margin: 8px 0 4px; }
+.own-buttons button { flex: 1; border: 1px solid var(--ink); background: none; padding: 4px 8px; }
+.own-buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
+.limits { border: 0; padding: 0; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.limits legend { padding: 0 0 3px; font-size: 12px; font-weight: 700; }
+.limits label { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.own > .link { margin-top: 12px; }
+
 .review { width: min(1180px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); }
 .review[open] { display: flex; flex-direction: column; overflow: hidden; }
 .review > header, .review > footer { flex: none; }
@@ -143,6 +158,8 @@ blockquote.conflicts footer { color: var(--stop); font-weight: 700; }
   .columns { grid-template-columns: 1fr 1fr; }
   .corridor { grid-column: 1 / -1; }
   .evidence { order: 0; }
+  .own { order: 1; }
+  .own ~ .findings { order: 2; }
 }
 @media (max-width: 700px) {
   .page { padding: 8px 10px 20px; }
@@ -159,6 +176,9 @@ blockquote.conflicts footer { color: var(--stop); font-weight: 700; }
   .columns > section { padding: 12px; }
   .slider { grid-template-columns: 1fr; }
   .photos { grid-template-columns: minmax(0, 1fr); }
+  .own { order: -1; }
+  .verdict.invalid { grid-template-columns: 1fr; }
+  .own input, .own select, .own-buttons button { min-height: 40px; }
   .say { grid-auto-flow: row; }
   .review > header, .review fieldset, .review > footer { padding-left: 12px; padding-right: 12px; }
   .review > footer { flex-wrap: wrap; }

@@ -3,20 +3,25 @@ import { solve } from '../engine/solve'
 import { caseIdOf, handDraft, originSummary, vanIdOf, type Draft } from '../readings/draft'
 import { STILLS } from '../readings/stills'
 import { mainCase, sceneAtStep, secondVenue, type SceneFile } from '../scenes'
+import { formFrom } from '../scenes/own'
 import { Corridor } from './Corridor'
 import { Evidence } from './Evidence'
 import { Findings } from './Findings'
 import { Review } from './Review'
 import { Steps } from './Steps'
+import { TryYourOwn } from './TryYourOwn'
 import { VerdictBar } from './VerdictBar'
 
 type Key = 'main' | 'second'
-const LABELS: Record<Key, string> = { main: 'Main case', second: 'Second venue' }
+type Tab = Key | 'own'
+const LABELS: Record<Tab, string> = { main: 'Main case', second: 'Second venue', own: 'Try your own' }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 export function App() {
   const [key, setKey] = useState<Key>('main')
+  const [trying, setTrying] = useState(false)
+  const [form, setForm] = useState(() => formFrom(mainCase.scene))
   const [stepId, setStepId] = useState('cameras')
   const [offset, setOffset] = useState(mainCase.scene.offset.value.min)
   // Only confirmed readings live here. The review screen keeps its own draft.
@@ -41,7 +46,9 @@ export function App() {
     setStepId(id)
     setOffset((o) => clamp(o, min, max))
   }
-  const pickScene = (next: Key) => {
+  const pickTab = (next: Tab) => {
+    setTrying(next === 'own')
+    if (next === 'own' || next === key) return
     const { scene, steps } = fileFor(next)
     setKey(next)
     setStepId(steps[0]!.id)
@@ -63,31 +70,35 @@ export function App() {
         <h1>Offset</h1>
         <p>Which van took the case?</p>
         <div className="switch" role="group" aria-label="Case">
-          {(['main', 'second'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={k === key} onClick={() => pickScene(k)}>
+          {(['main', 'second', 'own'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={k === (trying ? 'own' : key)} onClick={() => pickTab(k)}>
               {LABELS[k]}
             </button>
           ))}
         </div>
       </header>
-      <main>
-        <VerdictBar solution={solution} />
-        <Steps file={file} current={stepId} onPick={pickStep} />
-        <div className="columns">
-          <Corridor start={start} solution={solution} offset={offset} onOffset={setOffset} />
-          <Evidence
-            solution={solution}
-            photos={key === 'main' ? photos : {}}
-            origin={
-              key === 'main'
-                ? originSummary(confirmed.draft)
-                : 'Our own fictional example, so there are no photos.'
-            }
-            onReview={key === 'main' ? () => setReviewing(true) : undefined}
-          />
-          <Findings solution={solution} />
-        </div>
-      </main>
+      {trying ? (
+        <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />
+      ) : (
+        <main>
+          <VerdictBar solution={solution} />
+          <Steps file={file} current={stepId} onPick={pickStep} />
+          <div className="columns">
+            <Corridor start={start} solution={solution} offset={offset} onOffset={setOffset} />
+            <Evidence
+              solution={solution}
+              photos={key === 'main' ? photos : {}}
+              origin={
+                key === 'main'
+                  ? originSummary(confirmed.draft)
+                  : 'Our own fictional example, so there are no photos.'
+              }
+              onReview={key === 'main' ? () => setReviewing(true) : undefined}
+            />
+            <Findings solution={solution} />
+          </div>
+        </main>
+      )}
       {reviewing && (
         <Review
           base={mainCase}

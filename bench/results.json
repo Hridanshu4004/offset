@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "seed": 2027,
+    "scenes": 1000,
+    "cases": {
+      "min": 2,
+      "max": 4
+    },
+    "gap": {
+      "min": 1,
+      "max": 6
+    },
+    "trip": {
+      "min": 4,
+      "max": 11
+    },
+    "offset": {
+      "min": 5,
+      "max": 7
+    },
+    "wrongVanPercent": 50,
+    "witnessPercent": 70,
+    "brokenPercent": 10,
+    "brokenFast": {
+      "min": 1,
+      "max": 3
+    },
+    "brokenSlow": {
+      "min": 12,
+      "max": 14
+    }
+  },
+  "limitsHold": {
+    "vanHadWrongCase": 473,
+    "trips": 3045,
+    "brokenTrips": 0,
+    "scenesWithBrokenTrip": 0,
+    "fifoWhereSolverAsks": {
+      "right": 275,
+      "wrongRecalls": 113,
+      "missedRecalls": 55,
+      "checkFirst": 0,
+      "conflict": 0
+    },
+    "scores": {
+      "First in, first out": {
+        "right": 832,
+        "wrongRecalls": 113,
+        "missedRecalls": 55,
+        "checkFirst": 0,
+        "conflict": 0
+      },
+      "Trust the witness": {
+        "right": 738,
+        "wrongRecalls": 179,
+        "missedRecalls": 83,
+        "checkFirst": 0,
+        "conflict": 0
+      },
+      "Offset solver": {
+        "right": 557,
+        "wrongRecalls": 0,
+        "missedRecalls": 0,
+        "checkFirst": 443,
+        "conflict": 0
+      },
+      "Offset solver after an exact flash check": {
+        "right": 653,
+        "wrongRecalls": 0,
+        "missedRecalls": 0,
+        "checkFirst": 347,
+        "conflict": 0
+      }
+    }
+  },
+  "stress": {
+    "vanHadWrongCase": 511,
+    "trips": 2991,
+    "brokenTrips": 304,
+    "scenesWithBrokenTrip": 271,
+    "fifoWhereSolverAsks": {
+      "right": 217,
+      "wrongRecalls": 68,
+      "missedRecalls": 51,
+      "checkFirst": 0,
+      "conflict": 0
+    },
+    "scores": {
+      "First in, first out": {
+        "right": 831,
+        "wrongRecalls": 100,
+        "missedRecalls": 69,
+        "checkFirst": 0,
+        "conflict": 0
+      },
+      "Trust the witness": {
+        "right": 763,
+        "wrongRecalls": 158,
+        "missedRecalls": 79,
+        "checkFirst": 0,
+        "conflict": 0
+      },
+      "Offset solver": {
+        "right": 516,
+        "wrongRecalls": 21,
+        "missedRecalls": 12,
+        "checkFirst": 336,
+        "conflict": 115
+      },
+      "Offset solver after an exact flash check": {
+        "right": 544,
+        "wrongRecalls": 21,
+        "missedRecalls": 12,
+        "checkFirst": 233,
+        "conflict": 190
+      }
+    }
+  }
+}
