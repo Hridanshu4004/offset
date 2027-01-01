@@ -2,7 +2,7 @@
 
 Each on-screen result below was checked by running these clicks in the app.
 
-Before recording, open the app at 1440 x 780 or larger, on "Main case" with "Cameras only" selected. Open [bench/RESULTS.md](../bench/RESULTS.md) in a second tab.
+Before recording, open the app at 1440 x 780 or larger, on "Main case" with "Cameras only" selected. The moon or sun in the header switches themes. Offset follows your device until you choose a theme, then remembers your choice in this browser. Open [bench/RESULTS.md](../bench/RESULTS.md) in a second tab.
 
 | Time | Do this | On screen | Say this |
 |---|---|---|---|

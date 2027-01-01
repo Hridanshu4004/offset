@@ -8,6 +8,8 @@ Live link: not deployed yet. [Run it locally](#run-it) in about a minute, with n
 
 ![Offset with the blurred flash selected. The verdict is "Let it go". The route that sends the stripes north is broken: 3 s, minimum is 4 s.](docs/screenshot.png)
 
+[Dark mode](docs/screenshot-dark.png) · [Phone view](docs/screenshot-mobile.png) · [Trip details](docs/trip-detail.png)
+
 ## The answers
 
 | Question in the problem | Answer |
@@ -134,7 +136,8 @@ On Windows, if every test file fails to load, open the folder with a capital dri
 ## Credits
 
 - **Stills:** the four images in `stills/` come from the HackOrbit problem pack, unmodified.
-- **Packages:** React, Vite, Vitest, TypeScript, Zod, and the B612 and B612 Mono fonts through Fontsource.
+- **Packages:** React, Vite, Vitest, TypeScript and Zod.
+- **Fonts:** [Archivo](src/ui/fonts/Archivo-OFL.txt) and [IBM Plex Mono](src/ui/fonts/PlexMono-OFL.txt), distributed locally through Fontsource under the SIL Open Font License 1.1.
 - **AI coding tools** include Claude Code (Claude Opus 5.6) for code, tests and documentation, and Codex for the frontend redesign and demo updates.
 - **AI models in the app:** Gemini, OpenAI and Mistral are supported. The saved replies come from Gemini. OpenAI and Mistral have only been tested with stubbed replies.
 - We studied [MapleTrace](https://github.com/meizuflux/mapletrace) while planning. No code was copied from it.

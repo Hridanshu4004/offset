@@ -3,8 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Offset works out which van took which case from two cameras whose clocks disagree." />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="Offset works out which van took which case from two cameras whose clocks disagree."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/src/ui/offset.svg" type="image/svg+xml" />
+    <script>
+      // Apply a saved preference before the browser paints the first frame.
+      try {
+        const choice = localStorage.getItem('offset.theme')
+        if (choice === 'light' || choice === 'dark') document.documentElement.style.colorScheme = choice
+      } catch {}
+      document.documentElement.dataset.theme =
+        document.documentElement.style.colorScheme ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    </script>
     <title>Offset: which van took the case?</title>
   </head>
   <body>

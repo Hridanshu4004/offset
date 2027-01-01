@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { explainWhatIf, VERDICT_LABEL } from '../engine/explain'
 import type { Solution } from '../engine/types'
 import { verdict } from '../engine/verdict'
+import { Brand, ThemeToggle } from './Brand'
 import { Corridor } from './Corridor'
 import { TOUR } from './tourStops'
 
@@ -33,11 +34,15 @@ export function Tour({ at, now, start, photos, onGo, onEnd }: Props) {
       }}
     >
       <header>
-        <b>Offset</b>
+        <Brand />
         <span className="eyebrow">
-          Walkthrough · {at + 1} / {TOUR.length}
+          <span>Walkthrough · </span>
+          {at + 1} / {TOUR.length}
         </span>
-        <button onClick={onEnd}>Close</button>
+        <div className="tools">
+          <ThemeToggle />
+          <button onClick={onEnd}>Close</button>
+        </div>
       </header>
       <div className="tour-progress" aria-hidden="true">
         {TOUR.map((item, i) => (
@@ -49,7 +54,7 @@ export function Tour({ at, now, start, photos, onGo, onEnd }: Props) {
         {stop.whatIf && <p>{explainWhatIf(now.scene, stop.whatIf)}</p>}
         <p>{stop.say(now, start)}</p>
         <div className={kind}>
-          <h2>{VERDICT_LABEL[kind]}</h2>
+          <h2 key={kind}>{VERDICT_LABEL[kind]}</h2>
         </div>
       </section>
       <Corridor key={stop.scene} start={start} solution={now} photos={photos} offset={stop.offset} />

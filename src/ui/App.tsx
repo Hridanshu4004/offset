@@ -5,6 +5,7 @@ import { caseIdOf, handDraft, originSummary, vanIdOf, type Draft } from '../read
 import { STILLS } from '../readings/stills'
 import { mainCase, sceneAtStep, secondVenue, type SceneFile } from '../scenes'
 import { formFrom, fromHash } from '../scenes/own'
+import { Brand, ThemeToggle } from './Brand'
 import { CaseView } from './CaseView'
 import { Review } from './Review'
 import { Steps } from './Steps'
@@ -125,11 +126,7 @@ export function App() {
       <div className="page" hidden={touring}>
         <header className="top">
           <h1>
-            <svg viewBox="0 0 38 36" aria-hidden="true">
-              <circle cx="15" cy="15" r="11" />
-              <circle cx="23" cy="21" r="11" />
-            </svg>
-            Offset
+            <Brand />
           </h1>
           <div className="switch" role="group" aria-label="Case">
             {(['main', 'second', 'own'] as const).map((k) => (
@@ -138,19 +135,22 @@ export function App() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="walk"
-            onClick={() => {
-              window.scrollTo(0, 0)
-              setTouring(true)
-            }}
-          >
-            <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
-              <path fill="currentColor" d="M1 1v14l12-7z" />
-            </svg>
-            Walk me through it
-          </button>
+          <div className="tools">
+            {!touring && <ThemeToggle />}
+            <button
+              type="button"
+              className="walk"
+              onClick={() => {
+                window.scrollTo(0, 0)
+                setTouring(true)
+              }}
+            >
+              <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
+                <path fill="currentColor" d="M1 1v14l12-7z" />
+              </svg>
+              Walk me through it
+            </button>
+          </div>
         </header>
         {trying ? (
           <TryYourOwn form={form} onForm={setForm} onReset={() => setForm(formFrom(mainCase.scene))} />

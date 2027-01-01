@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { caseLabel, explainFailure, vanName } from '../engine/explain'
 import { caseInVan } from '../engine/solve'
 import { formatClock } from '../engine/time'
@@ -128,6 +128,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
           <div className="track">
             <input
               id="offset"
+              style={{ '--progress': `${(100 * (offset - min)) / Math.max(1, max - min)}%` } as CSSProperties}
               type="range"
               min={min}
               max={max}
@@ -138,7 +139,7 @@ export function Corridor({ start, solution, photos = {}, offset, onOffset }: Pro
             />
             <div className="ticks" aria-hidden="true">
               {ticks.map((t) => (
-                <span key={t} className={isAllowed(t) ? '' : 'out'}>
+                <span key={t} className={isAllowed(t) ? '' : 'out'} data-selected={t === offset}>
                   {t}
                 </span>
               ))}
@@ -299,7 +300,9 @@ function Picture({ scene, photos, width, glide, active, stories, onInspect }: Pi
       <div className="paths" style={{ height }}>
         <svg width={width} height={height} aria-hidden="true">
           <g className="alternate">{line(other)}</g>
-          <g>{line(active)}</g>
+          <g key={active.route.id} className="current">
+            {line(active)}
+          </g>
         </svg>
         {!compact && (
           <p className="window">
