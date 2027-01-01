@@ -13,7 +13,7 @@ Before recording, open the app at 1440 x 780 or larger, on "Main case" with "Cam
 | 1:00 | Click **Blurred flash** | LET IT GO | "A blurred flash photo narrows the clock to six or seven. That is enough. The projector is on the north van. Let it go. The exact second only changes the trip times." |
 | 1:15 | Click **Second venue**, then **Exact flash** | CHECK FIRST, then RECALL IT | "New markings, new order, our own made-up example. Same solver, and this time it says recall." |
 | 1:35 | Click **Main case**, then **Read the marking inside the north van**. Pick **Stripes** under the north van. | RECALL IT, marked as a what-if | "Timing can prove the cases kept their order. It can never prove one overtook the other. For that, someone has to look in the van, as in this what-if." |
-| 1:50 | Show the benchmark tab | The first table | "In a thousand generated scenes, first in, first out made 168 wrong calls. Offset made none while the limits held. When it could not know, it asked." |
+| 1:50 | Show the benchmark tab, then the live link offset-three-orcin.vercel.app | The first table | "In a thousand generated scenes, first in, first out made 168 wrong calls. Offset made none while the limits held. When it could not know, it asked." |
 
 For a close-up of the broken route, click **3 s, minimum is 4 s**. The two photos and the calculation show why one second matters. Click **Close** to keep the current preview, or choose a different clock setting to see it on the diagram. Only evidence changes the verdict.
 

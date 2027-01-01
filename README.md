@@ -4,7 +4,7 @@
 
 HackOrbit Problem 04, "Which van took the case?" Team Zoviar: Hridanshu and Saurabh Chauhan.
 
-Live link: not deployed yet. [Run it locally](#run-it) in about a minute, with no key.
+**Live app: [offset-three-orcin.vercel.app](https://offset-three-orcin.vercel.app)**. Or [run it locally](#run-it) in about a minute, with no key.
 
 ![Offset with the blurred flash selected. The verdict is "Let it go". The route that sends the stripes north is broken: 3 s, minimum is 4 s.](docs/screenshot.png)
 
@@ -119,7 +119,7 @@ npm run dev
 Open the address it prints. No key is needed.
 
 ```
-npm run check    # 153 tests, type check and production build
+npm run check    # 161 tests, type check and production build
 npm run bench    # rebuild the benchmark results
 ```
 
