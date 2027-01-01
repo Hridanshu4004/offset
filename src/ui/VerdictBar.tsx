@@ -3,6 +3,7 @@ import {
   caseLabel,
   caseName,
   checkTitle,
+  explainClaim,
   explainVerdict,
   explainWhatIf,
   VERDICT_LABEL,
@@ -64,6 +65,11 @@ export function VerdictBar({ solution, whatIf, onUndo, onCheck }: Props) {
           {VERDICT_LABEL[kind]}
         </h2>
         <p className="reason">{explainVerdict(solution)}</p>
+        {scene.claims?.map((c, i) => (
+          <p key={i} className="claim-result">
+            {explainClaim(solution, c).text}
+          </p>
+        ))}
       </div>
       <div className="verdict-buttons">
         {whatIf ? (

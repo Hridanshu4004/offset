@@ -234,3 +234,9 @@ body:has(dialog[open]) { overflow: hidden; }
   .return-verdict strong { color: var(--tone); }
   .message .scroll { padding: var(--l); }
 }
+
+.claim-result { margin-top: var(--xs); font-size: var(--label); color: var(--soft); text-wrap: pretty; }
+@media (min-width: 1000px) {
+  .verdict:has(.claim-result) .verdict-buttons { margin-top: var(--s); }
+  .decision:has(.claim-result) .steps { margin-top: var(--s); padding-top: var(--s); }
+}
