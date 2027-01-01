@@ -1,5 +1,7 @@
+import type { Outcome, RankedCheck } from './nextCheck'
+import type { Conclusion, Flip } from './sensitivity'
 import { routesLeft } from './solve'
-import type { Claim, Failure, Scene, Solution } from './types'
+import type { Claim, Failure, Scene, Solution, VerdictKind } from './types'
 import { verdict } from './verdict'
 
 /* Every sentence here is a template filled from solver output. No language model. */
@@ -95,4 +97,35 @@ export function explainClaim({ scene, survivors }: Solution, claim: Claim): Clai
   if (agree === 0) return { status: 'conflicts', text: `${says} conflicts with the ${evidence}.` }
   if (agree === survivors.length) return { status: 'agrees', text: `${says} agrees with the ${evidence}.` }
   return { status: 'open', text: `${says} fits some routes and not others. It removes none of them.` }
+}
+
+export const VERDICT_LABEL: Record<VerdictKind, string> = {
+  LET_IT_GO: 'Let it go',
+  RECALL: 'Recall it',
+  CHECK_FIRST: 'Check first',
+  CONFLICT: 'Conflict',
+}
+
+/** The one-second change that would give a different verdict. */
+export function explainFlip(f: Flip): string {
+  const then = VERDICT_LABEL[f.verdict].toUpperCase()
+  return `If the ${f.assumption} were ${f.to} s, not ${f.from} s: ${then}.`
+}
+
+export function checkTitle(scene: Scene, { check }: RankedCheck): string {
+  return check.kind === 'exact_offset'
+    ? 'Pin the clock offset to the exact second'
+    : `Read the marking inside the ${vanName(scene, check.vanId)}`
+}
+
+export function outcomeText(scene: Scene, { check }: RankedCheck, o: Outcome): string {
+  const found = check.kind === 'exact_offset' ? `${o.key} s` : caseLabel(scene, o.key)
+  const left = o.routesLeft === 1 ? '1 route left' : `${o.routesLeft} routes left`
+  return `${capital(found)}: ${left}, ${VERDICT_LABEL[o.verdict].toLowerCase()}`
+}
+
+/** What we can say about a case's trip, given how firmly it is known. */
+export function explainTrip(scene: Scene, c: Extract<Conclusion, { kind: 'trip' }>): string {
+  const secs = c.seconds.length > 2 ? `${c.seconds[0]} to ${c.seconds.at(-1)}` : c.seconds.join(' or ')
+  return `${capital(caseLabel(scene, c.caseId))} trip: ${secs} s`
 }

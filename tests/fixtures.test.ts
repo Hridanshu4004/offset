@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'vitest'
-import { explainClaim, explainRuledOut, explainVerdict } from '../src/engine/explain'
+import {
+  checkTitle,
+  explainClaim,
+  explainFlip,
+  explainRuledOut,
+  explainTrip,
+  explainVerdict,
+  outcomeText,
+} from '../src/engine/explain'
+import { rankChecks } from '../src/engine/nextCheck'
+import { sensitivity } from '../src/engine/sensitivity'
 import { solve } from '../src/engine/solve'
 import { verdict } from '../src/engine/verdict'
 import { offsetFromFlash, parseClock } from '../src/engine/time'
@@ -152,5 +162,23 @@ describe('plain sentences', () => {
     expect(c.status).toBe('conflicts')
     expect(c.text).toContain('conflicts with the timing')
     expect(c.text).not.toMatch(/lie|lying/i)
+  })
+
+  test('checks, flips and trip times', () => {
+    const s = at('cameras')
+    const [best] = rankChecks(s)
+    expect(checkTitle(s.scene, best!)).toBe('Read the marking inside the north van')
+    expect(best!.outcomes.map((o) => outcomeText(s.scene, best!, o))).toEqual([
+      'Circle: 1 route left, let it go',
+      'Stripes: 1 route left, recall it',
+    ])
+    const blurred = sensitivity(at('blurred'))
+    expect(blurred.flips.map(explainFlip)).toEqual([
+      'If the trip minimum were 3 s, not 4 s: CHECK FIRST.',
+      'If the offset minimum were 5 s, not 6 s: CHECK FIRST.',
+    ])
+    expect(
+      blurred.conclusions.flatMap((c) => (c.kind === 'trip' ? [explainTrip(main, c)] : [])),
+    ).toEqual(['Circle trip: 6 or 7 s', 'Stripes trip: 5 or 6 s'])
   })
 })
