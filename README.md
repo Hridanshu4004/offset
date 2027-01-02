@@ -1,145 +1,142 @@
 # Offset
 
-**Two cameras, two clocks, two identical cases. Offset works out which van took which case, and says when the evidence is not enough to decide.**
+Two cameras, two clocks, two identical cases. Offset figures out which van took which case, and tells you to stop and check when the evidence isn't enough to decide.
 
-HackOrbit Problem 04, "Which van took the case?" Team Zoviar: Hridanshu and Saurabh Chauhan.
+Built for HackOrbit Problem 04 ("Which van took the case?") by Team Zoviar — Hridanshu and Saurabh Chauhan.
 
-**Live app: [offset-three-orcin.vercel.app](https://offset-three-orcin.vercel.app)**. Or [run it locally](#run-it) in about a minute, with no key.
+**Live demo:** [offset-three-orcin.vercel.app](https://offset-three-orcin.vercel.app)
 
-![Offset with the blurred flash selected. The verdict is "Let it go". The route that sends the stripes north is broken: 3 s, minimum is 4 s.](docs/screenshot.png)
+![Offset with the blurred flash selected: verdict is "Let it go" because the crossed route takes 3 s, below the 4 s minimum.](docs/screenshot.png)
 
-[Dark mode](docs/screenshot-dark.png) · [Phone view](docs/screenshot-mobile.png) · [Trip details](docs/trip-detail.png)
+Other views: [dark mode](docs/screenshot-dark.png) · [mobile](docs/screenshot-mobile.png) · [trip details](docs/trip-detail.png)
 
-## The answers
+## Problem 04 answers
 
-| Question in the problem | Answer |
+| Question | Answer |
 |---|---|
-| Should the manager recall the north van, from the four stills alone? | **Check first.** Two routes fit, and they disagree about the projector. |
-| What does the volunteer add? | A claim, not proof. "I think the stripes went north" removes no route. After the clock check, it conflicts with the timing. |
-| What changes with the flash at 16:03:00 and 16:03:07? | The offset is exactly 7 s, and only one route fits. The circle went north, so the north van has the projector: **let it go.** |
-| Which observation rules the other route out? | The flash. With an offset of 6 s or more, the stripes would have reached the north van in 3 s or less. The minimum is 4 s. |
-| Is a blurred flash (6 or 7 s) enough to identify the north case? | **Yes.** The other route fits only at exactly 5 s. |
-| What depends on the exact second? | Only the trip times: 7 or 6 s for the circle, 6 or 5 s for the stripes. |
-| When is one more observation worth waiting for? | While routes disagree. Reading the sticker inside a van always settles it. The flash might not have: an offset of 5 s leaves both routes open. |
-| What about a second venue? | The same solver handles new markings and a new order. In our fictional example the verdict is **recall**. |
+| Should the manager recall the north van from the four stills alone? | **Check first.** Both routes fit the timing and disagree on which case is in the north van. |
+| What does the volunteer add? | A claim, not proof. "I think the stripes went north" rules out no route. Once the clock is narrowed, it conflicts with the timing. |
+| What changes with the flash at 16:03:00 and 16:03:07? | The clock offset is exactly 7 s, leaving one valid route. The circle went north, so the north van has the projector: **let it go.** |
+| Which observation rules the other route out? | The flash. At any offset of 6 s or more, the stripes would have crossed in 3 s or less, below the 4 s minimum. |
+| Is a blurred flash (6 or 7 s) enough? | Yes. The crossed route only works at exactly 5 s. |
+| What depends on the exact second? | Only the individual trip durations (7 or 6 s for the circle, 6 or 5 s for the stripes). |
+| When is another check worth waiting for? | Whenever surviving routes disagree. Checking the sticker inside a van always resolves it; a flash might not (5 s leaves both routes open). |
+| Does it work on a second venue? | Yes. With new markings and a new order (our fictional example), the same solver returns **recall it**. |
 
-Every trip, as `dock time - offset - desk time`:
+Every trip using `dock time - offset - desk time`:
 
 | Offset | Circle north, stripes south | Circle south, stripes north |
 |---|---|---|
-| 5 s | 8 s, 7 s: fits | 11 s, 4 s: fits |
-| 6 s | 7 s, 6 s: fits | 10 s, **3 s: impossible** |
-| 7 s | 6 s, 5 s: fits | 9 s, **2 s: impossible** |
+| 5 s | 8 s, 7 s — fits | 11 s, 4 s — fits |
+| 6 s | 7 s, 6 s — fits | 10 s, **3 s — too fast** |
+| 7 s | 6 s, 5 s — fits | 9 s, **2 s — too fast** |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Stills, flash photos, notes] --> B[AI reads them]
-  B --> C[A person confirms or edits]
-  C --> D[Solver checks every offset and route]
-  D --> E[Verdict and reason]
+  A[Stills, flash photos, notes] --> B[AI reads each item]
+  B --> C[Person confirms or edits]
+  C --> D[Exact solver checks every offset and route]
+  D --> E[Verdict and explanation]
 ```
 
-The solver tries every whole-second offset with every way of matching cases to vans, and records why each impossible one fails. There are four verdicts:
+The solver tests every whole-second offset against every valid pairing of cases to vans, recording why each ruled-out route fails. It returns one of four verdicts:
 
-- **Let it go:** the van has the right case in every route that fits.
-- **Recall it:** the van has the wrong case in every route that fits.
-- **Check first:** the routes that fit disagree. The app ranks the next checks and shows what each result would decide.
-- **Conflict:** nothing fits, so a reading or a limit is wrong. It never forces an answer.
+- **Let it go** — the van has the right case in every route that fits.
+- **Recall it** — the van has the wrong case in every route that fits.
+- **Check first** — surviving routes disagree, so the app ranks the next checks and previews what each outcome would decide.
+- **Conflict** — no route fits, meaning a reading or trip limit is wrong. It never forces a guess.
 
 In the app you can also:
 
-- drag the clock slider to see a route break, then select a photo or trip time to compare the same trip across clock settings
-- try out the result of a check and undo it without changing the confirmed readings
-- open **What the AI read**, then confirm or correct each reading
-- open **What should we check?** and use **Is it worth waiting to look?** to enter the cost of a wrong delivery, a recall and a stop. It shows how likely a wrong case must be before each choice is the cheapest. It never assumes a chance.
-- preview the **Driver message** and choose **Copy message** to put it on the clipboard
-- enter your own times under **Try your own** and share them as a link
+- drag the clock slider to preview "what if" offsets without altering the verdict (only confirmed evidence changes the verdict)
+- click a photo or trip duration to compare the same trip across offsets
+- simulate the outcome of a next check and undo it cleanly
+- open **What the AI read** to inspect, edit, or confirm readings before they reach the solver
+- open **What should we check?** → **Is it worth waiting to look?** to enter costs for a wrong delivery, recall, and stop and see the break-even probabilities
+- preview and copy the **Driver message**
+- enter custom times under **Try your own** and copy a shareable link
 
-## Where AI is used, and where it is not
+## Role of AI
 
-**AI reads.** It turns a still into a time, marking and van label, a flash photo into a clock time or range, and a loose note into a claim with its exact quote. Replies must match a strict schema. A dock still must come back as "none visible"; any other marking is flagged, because that camera cannot see the stickers.
+AI handles reading; the solver handles deciding.
 
-**AI does not decide.** The verdict comes from the solver and its wording from templates. A person confirms the readings first. A claim never removes a route.
+- The vision model reads one photo at a time into a strict schema (camera, clock, marking, van label) or extracts verbatim claims from a witness note. It never sees the other photos, trip limits, or verdict.
+- Dock stills must return `"none visible"` for the marking. Anything else is flagged because the dock camera only sees the plain backs of the cases.
+- A person confirms or corrects the readings first, and witness claims never remove a route.
+- The verdict and its explanation come purely from the solver and templates, so the same inputs always give the same answer.
 
-**What it read.** Real replies from Gemini (`gemini-3.5-flash-lite`) are saved in this repo and replayed in the app, so they work with no key. Across the four official stills and our four drawings, it read every camera, clock, marking and van that the solver uses correctly, and it said "none visible" for all four dock photos. On an earlier try it called our triangle and star "circle", because our form assumed the first venue's markings. We fixed the form and kept the evidence. Details and limits: [docs/ai.md](docs/ai.md).
+The app ships with saved replies from `gemini-3.5-flash-lite` so offline replay works without an API key. Across the four official stills and our four second-venue drawings, it read every field the solver uses correctly and returned `"none visible"` for all four dock photos. On our first run it mislabeled our triangle and star as `"circle"` because our schema only allowed `"circle"`, `"stripes"`, or `"other"`; we widened the schema and re-ran, keeping the earlier output for transparency. Full breakdown: [docs/ai.md](docs/ai.md).
 
-## What timing can never prove
+## Why timing alone cannot prove an overtake
 
-When every case has the same trip limits, timing can prove that the cases **kept** their order. It can never prove that one **overtook** the other.
+When all cases share the same trip limits, timing can prove they stayed in order, never that one overtook another.
 
-*Proof.* Put both clocks on desk time. Two cases leave at a ≤ b and two arrivals happen at x ≤ y. Suppose the crossed route fits: a to y, and b to x. Then x - b is at least the minimum, and y - a is at most the maximum. Now uncross them:
+Put both clocks on desk time: two cases leave at a ≤ b and arrive at x ≤ y. If the crossed route fits (a → y and b → x), then x − b is at least the minimum and y − a is at most the maximum. Uncrossing them gives x − a and y − b, which are both ≥ x − b (never too fast) and both ≤ y − a (never too slow). So the kept-order route always fits too. With more cases, repeat for each crossed pair.
 
-- x - a and y - b are both at least x - b, so neither is too fast.
-- x - a and y - b are both at most y - a, so neither is too slow.
+A property test checked 4,269 random feasible scenes (2 to 4 cases) and found no counterexample. Proving an overtake requires seeing a marking or having different trip limits per case.
 
-So the kept-order route fits too. With more cases, repeat this for each crossed pair.
+## Benchmarks
 
-A property test found no exception in 4,269 random feasible scenes with 2 to 4 cases. To show an overtake you need to see a marking, or have different trip limits for each case.
-
-## Benchmark
-
-1,000 generated scenes with a hidden true route. Each method says whether one van has the case it needs.
+We ran 1,000 generated scenes with a hidden ground-truth route where each method decides whether a van has the right case. Full methodology and data: [bench/RESULTS.md](bench/RESULTS.md).
 
 | Method | Right | Wrong recalls | Missed recalls | Asked for a check |
 |---|---|---|---|---|
 | First in, first out | 832 | 113 | 55 | 0 |
-| Trust the witness (we set them to be right 70% of the time) | 738 | 179 | 83 | 0 |
-| **Offset solver** | 557 | **0** | **0** | 443 |
-| **Offset solver after an exact flash** | 653 | **0** | **0** | 347 |
+| Trust the witness (set to 70% accurate) | 738 | 179 | 83 | 0 |
+| Offset solver | 557 | 0 | 0 | 443 |
+| Offset solver + exact flash | 653 | 0 | 0 | 347 |
 
-The solver makes no wrong calls here **by design**: the true route always fits the limits, so it is never ruled out. The gain is knowing when not to guess. On the 443 scenes where it asked for a check, first in, first out was wrong 168 times.
+Zero wrong calls here is by design — when the trip limits hold, the true route is always feasible and cannot be eliminated. On the 443 scenes where Offset asked for a check, FIFO guessed wrong 168 times.
 
-**When the limits are wrong, the solver can be wrong too.** In a stress test where each trip had a 10% chance of breaking the limits, it made 21 wrong recalls and 12 missed recalls in 1,000 scenes. It asked for a check in 336 and reported a conflict in 115.
+When the limits are broken, the solver can be wrong too. In a stress test where each trip had a 10% chance of violating the limits, it made 21 wrong recalls and 12 missed recalls across 1,000 scenes, asked for a check in 336, and flagged a conflict in 115.
 
-**AI alone.** We gave the first 20 of these scenes to `gemini-3.5-flash-lite`, the model that reads our photos, and asked it to decide.
+We also tested `gemini-3.5-flash-lite` alone on the first 20 scenes ([bench/AI.md](bench/AI.md)):
 
 | Same 20 scenes | Right | Wrong calls | Asked for a check |
 |---|---|---|---|
 | AI alone | 3 | 0 | 17 |
 | First in, first out | 18 | 2 | 0 |
-| **Offset solver** | 11 | **0** | 9 |
+| Offset solver | 11 | 0 | 9 |
 
-The AI was careful, but it asked for a check on 8 scenes where the facts already settled the answer. A larger model, `gemini-3.5-flash`, did better: it agreed with the solver on 8 of the 9 scenes it answered before the free limit, at about 23 s each. The samples are small. The details are in [bench/AI.md](bench/AI.md).
+It made no wrong calls, but asked for a check on 8 scenes that timing already settled. An earlier partial run with `gemini-3.5-flash` agreed with the solver on 8 of 9 scenes before hitting the free-tier limit, at a median of 23.5 s per answer. These are small samples on generated text scenes, not real camera footage.
 
-The scenes are generated, not real. Full results and limits: [bench/RESULTS.md](bench/RESULTS.md).
+## Run locally
 
-## Run it
+Requires Node 22.12+ (22.x) or Node 24. Tested from a fresh clone with Node 24 on Windows 11.
 
-You need Node 22.12 or later in the 22 line, or Node 24. We tested a fresh clone with Node 24 on Windows 11.
-
-```
+```bash
 git clone https://github.com/Hridanshu4004/offset.git
 cd offset
 npm install
 npm run dev
 ```
 
-Open the address it prints. No key is needed.
+No API key is needed to run the app or replay the saved readings.
 
+```bash
+npm run check    # 161 tests, typecheck, and production build
+npm run bench    # regenerate bench/RESULTS.md and bench/results.json
 ```
-npm run check    # 161 tests, type check and production build
-npm run bench    # rebuild the benchmark results
-```
 
-**To try AI reading,** copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching key, and restart `npm run dev`. The key stays on the server. We used `gemini:gemini-3.5-flash-lite`, whose free tier allows only a small number of calls a day. You can give two models separated by a comma, and the second is used when the first fails. `npm run record` saves real replies from one model for offline replay.
+To enable live AI reading, copy `.env.example` to `.env`, set `OFFSET_VISION_MODEL` and the matching API key, and restart `npm run dev`. Keys stay strictly on the server (`api/read.ts`). You can pass two comma-separated models for automatic fallback (the live site uses `mistral-small-latest`, then `gemini-3.5-flash-lite`). `npm run record` saves real readings for offline replay.
 
-On Windows, if every test file fails to load, open the folder with a capital drive letter (`C:`, not `c:`).
+On Windows, if every test file fails to load, open the repo path with an uppercase drive letter (`C:`, not `c:`).
 
 ## Limits
 
-- 2 to 5 cases, whole seconds, one fixed clock offset, and no sequence that crosses midnight.
-- The answer is only as good as the trip limits. The app shows which one-second changes would alter the verdict.
-- The second venue, its photos and its times are our own fictional example.
+- Supports 2 to 5 cases, whole-second timestamps, one fixed clock offset, and sequences that do not cross midnight.
+- Verdicts depend on the trip limits you enter; the app lists which 1-second limit changes would flip the verdict.
+- The second venue (drawings, markings, and timestamps) is our own fictional example.
 
 ## Credits
 
-- **Stills:** the four images in `stills/` come from the HackOrbit problem pack, unmodified.
-- **Packages:** React, Vite, Vitest, TypeScript and Zod.
-- **Fonts:** [Archivo](src/ui/fonts/Archivo-OFL.txt) and [IBM Plex Mono](src/ui/fonts/PlexMono-OFL.txt), distributed locally through Fontsource under the SIL Open Font License 1.1.
-- **AI coding tools** include Claude Code (Claude Opus 5.6) for code, tests and documentation, and Codex for the frontend redesign and demo updates.
-- **AI models in the app:** Gemini, OpenAI and Mistral are supported. The saved replies come from Gemini. OpenAI and Mistral have only been tested with stubbed replies.
-- We studied [MapleTrace](https://github.com/meizuflux/mapletrace) while planning. No code was copied from it.
+- Official camera stills in `stills/` are from the HackOrbit problem pack, unmodified.
+- Built with React, Vite, Vitest, TypeScript, and Zod.
+- Self-hosted fonts in `src/ui/fonts/`: [Archivo](src/ui/fonts/Archivo-OFL.txt) and [IBM Plex Mono](src/ui/fonts/PlexMono-OFL.txt) under the SIL Open Font License 1.1.
+- Recorded AI readings use Gemini (`gemini-3.5-flash-lite`); the live deployment tries `mistral-small-latest` first and falls back to `gemini-3.5-flash-lite`. OpenAI and Mistral adapters are also tested with stubbed replies.
+- Claude Code and Codex were used to help write parts of the code, tests, and documentation.
+- We studied [MapleTrace](https://github.com/meizuflux/mapletrace) while planning; no code was copied from it.
 
-MIT licence, see [LICENSE](LICENSE).
+MIT license — see [LICENSE](LICENSE).
